@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>__TITLE__</title>
+<style>
+__BASE_CSS__
+.scrubber {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 8px 10px;
+  border-radius: calc(var(--radius, 8px) - 2px);
+  background: var(--secondary, rgba(148, 163, 184, 0.08));
+  border: 1px solid var(--border, rgba(148, 163, 184, 0.18));
+}
+.scrubber input[type="range"] {
+  flex: 1 1 140px;
+  accent-color: var(--primary, #38bdf8);
+  cursor: pointer;
+}
+.ep-pill {
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, monospace);
+  font-size: 12px;
+  font-weight: 600;
+  min-width: 170px;
+  text-align: right;
+  color: var(--foreground, #f8fafc);
+}
+.ring-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+@media (max-width: 600px) {
+  .ring-grid { grid-template-columns: 1fr; }
+}
+.ring-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ring-hdr {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.ring-sub {
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, monospace);
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--muted-foreground, #94a3b8);
+}
+.ring-box {
+  position: relative;
+  width: 100%;
+  height: 300px;
+  border-radius: calc(var(--radius, 8px) - 2px);
+  border: 1px solid var(--border, rgba(148, 163, 184, 0.22));
+  background: var(--code-background, rgba(2, 6, 23, 0.58));
+  overflow: hidden;
+  cursor: crosshair;
+}
+.ring-box canvas {
+  display: block;
+  width: 100%;
+  height: 300px;
+}
+.hover-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, monospace);
+  font-size: 11px;
+  color: var(--muted-foreground, #94a3b8);
+}
+.charts-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+@media (max-width: 600px) {
+  .charts-row { grid-template-columns: 1fr; }
+}
+.mini-chart-box {
+  height: 92px;
+  border-radius: calc(var(--radius, 8px) - 2px);
+  border: 1px solid var(--border, rgba(148, 163, 184, 0.18));
+  background: var(--code-background, rgba(2, 6, 23, 0.45));
+  overflow: hidden;
+  cursor: pointer;
+}
+.mini-chart-box canvas {
+  display: block;
+  width: 100%;
+  height: 92px;
+}
+.mini-hdr {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11.5px;
+  font-weight: 600;
+  margin-bottom: 5px;
+  gap: 6px;
+}
+.mini-leg {
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, monospace);
+  font-size: 10.5px;
+  font-weight: 400;
+  color: var(--muted-foreground, #94a3b8);
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="panel">
+    <div class="toolbar">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <label style="font-size:12px;color:var(--muted-foreground,#94a3b8);display:inline-flex;align-items:center;gap:5px;">
+          Fourier Plane:
+          <select id="selFreq"></select>
+        </label>
+        <label style="font-size:12px;color:var(--muted-foreground,#94a3b8);display:inline-flex;align-items:center;gap:5px;">
+          Speed:
+          <select id="selSpeed">
+            <option value="160">0.5×</option>
+            <option value="85" selected>1×</option>
+            <option value="40">2×</option>
+          </select>
+        </label>
+      </div>
+      <div class="controls-row" style="margin-bottom:0;">
+        <label style="cursor:pointer;"><input type="checkbox" id="chkRing" checked /> Ring line</label>
+        <label style="cursor:pointer;"><input type="checkbox" id="chkGhost" checked /> Final ghost</label>
+        <label style="cursor:pointer;"><input type="checkbox" id="chkTrails" checked /> Trails</label>
+        <label style="cursor:pointer;"><input type="checkbox" id="chkLabels" checked /> Token labels</label>
+      </div>
+    </div>
+
+    <div class="scrubber">
+      <button class="btn" id="btnPlay" type="button">▶ Play</button>
+      <input type="range" id="rngFrame" min="0" max="0" value="0" />
+      <button class="btn" id="jmpStart" type="button">Ep 0</button>
+      <button class="btn" id="jmpMem" type="button">Mem</button>
+      <button class="btn" id="jmpGrok" type="button">Grok</button>
+      <button class="btn" id="jmpEnd" type="button">Final</button>
+      <div class="ep-pill" id="epPill">ep 0</div>
+    </div>
+
+    <div class="ring-grid">
+      <div class="ring-card">
+        <div class="ring-hdr">
+          <span>Fixed Final Top-2 PCA</span>
+          <span class="ring-sub" id="pcaSub"></span>
+        </div>
+        <div class="ring-box" id="pcaBox">
+          <canvas id="pcaCv"></canvas>
+        </div>
+      </div>
+
+      <div class="ring-card">
+        <div class="ring-hdr">
+          <span id="fTitle">Fixed Final Fourier Plane</span>
+          <span class="ring-sub" id="fSub"></span>
+        </div>
+        <div class="ring-box" id="fBox">
+          <canvas id="fCv"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="hover-bar">
+      <span id="hoverToken">Hover any token dot to highlight it across both projections</span>
+      <span id="colorKey"></span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="charts-row">
+      <div>
+        <div class="mini-hdr">
+          <span>Train & Validation Accuracy</span>
+          <span class="mini-leg">
+            <span style="color:#38bdf8;">■ Train</span> · <span style="color:#f97316;">■ Val</span>
+          </span>
+        </div>
+        <div class="mini-chart-box" id="accBox" title="Click to jump epoch">
+          <canvas id="accCv"></canvas>
+        </div>
+      </div>
+
+      <div>
+        <div class="mini-hdr">
+          <span>Fourier Energy Sparsification (%)</span>
+          <span class="mini-leg" id="specLeg"></span>
+        </div>
+        <div class="mini-chart-box" id="specBox" title="Click to jump epoch">
+          <canvas id="specCv"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+if (!getComputedStyle(document.documentElement).getPropertyValue('--background').trim()) {
+  document.body.classList.add('standalone-fallback');
+}
+
+const DATA = __DATA_JSON__;
+const P = DATA.p;
+const F = DATA.n_frames;
+const FREQ_PALETTE = ['#f97316', '#22c55e', '#38bdf8', '#e879f9'];
+
+// Decode int16 binary projections synchronously
+const binStr = atob(DATA.bin_b64);
+const rawU8 = new Uint8Array(binStr.length);
+for (let i = 0; i < binStr.length; i++) rawU8[i] = binStr.charCodeAt(i);
+const rawBuf = rawU8.buffer;
+
+const pcaArr = new Int16Array(rawBuf, DATA.pca.off, F * P * 2);
+const fourierArrs = DATA.fourier_planes.map(fp => new Int16Array(rawBuf, fp.off, F * P * 2));
+
+const state = {
+  frameIdx: F - 1,
+  freqIdx: 0,
+  showRing: true,
+  showGhost: true,
+  showTrails: true,
+  showLabels: true,
+  hoverTok: -1,
+  playing: false,
+  speedMs: 85,
+  timer: null,
+};
+
+const selFreq = document.getElementById('selFreq');
+DATA.fourier_planes.forEach((fp, idx) => {
+  selFreq.add(new Option(`k=${fp.k} (${fp.energy_pct}% energy)`, String(idx)));
+});
+
+const rngFrame = document.getElementById('rngFrame');
+rngFrame.max = String(F - 1);
+rngFrame.value = String(state.frameIdx);
+
+document.getElementById('pcaSub').textContent =
+  `${DATA.pca.ev[0]}% + ${DATA.pca.ev[1]}% var`;
+
+document.getElementById('specLeg').innerHTML = DATA.fourier_planes
+  .map((fp, i) => `<span style="color:${FREQ_PALETTE[i % FREQ_PALETTE.length]};">■ k=${fp.k}</span>`)
+  .join(' ') + ' <span style="color:#94a3b8;">┄ rest</span>';
+
+function hslPhase(t) {
+  return `hsl(${Math.round(t * 360)}, 85%, 60%)`;
+}
+
+function getXY(arr, scale, frame, tok) {
+  const base = (frame * P + tok) * 2;
+  return [arr[base] * scale, arr[base + 1] * scale];
+}
+
+function drawRingCanvas(cv, box, arr, scale, lim, fp, colorByTopK) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = box.clientWidth || 320;
+  const h = 300;
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+    cv.width = Math.round(w * dpr);
+    cv.height = Math.round(h * dpr);
+  }
+  const ctx = cv.getContext('2d');
+  ctx.save();
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, w, h);
+
+  const side = Math.min(w, h) - 24;
+  const cx = w * 0.5;
+  const cy = h * 0.5;
+  const toSX = x => cx + (x / lim) * (side * 0.5);
+  const toSY = y => cy - (y / lim) * (side * 0.5);
+
+  // Faint crosshairs
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(cx - side * 0.5, cy); ctx.lineTo(cx + side * 0.5, cy);
+  ctx.moveTo(cx, cy - side * 0.5); ctx.lineTo(cx, cy + side * 0.5);
+  ctx.stroke();
+
+  const refFp = colorByTopK ? DATA.fourier_planes[0] : fp;
+  const order = refFp.order;
+  const phase = refFp.phase;
+
+  // Final ghost ring
+  if (state.showGhost) {
+    ctx.save();
+    ctx.setLineDash([3, 3]);
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.34)';
+    ctx.lineWidth = 1.0;
+    ctx.beginPath();
+    for (let i = 0; i <= P; i++) {
+      const tok = order[i % P];
+      const [gx, gy] = getXY(arr, scale, F - 1, tok);
+      if (i === 0) ctx.moveTo(toSX(gx), toSY(gy));
+      else ctx.lineTo(toSX(gx), toSY(gy));
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Current connecting ring perimeter
+  if (state.showRing) {
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.28)';
+    ctx.lineWidth = 0.9;
+    ctx.beginPath();
+    for (let i = 0; i <= P; i++) {
+      const tok = order[i % P];
+      const [rx, ry] = getXY(arr, scale, state.frameIdx, tok);
+      if (i === 0) ctx.moveTo(toSX(rx), toSY(ry));
+      else ctx.lineTo(toSX(rx), toSY(ry));
+    }
+    ctx.stroke();
+  }
+
+  // Short motion trails (last 5 frames)
+  if (state.showTrails && state.frameIdx > 0) {
+    const startF = Math.max(0, state.frameIdx - 5);
+    ctx.lineWidth = 1.0;
+    for (let tok = 0; tok < P; tok++) {
+      ctx.beginPath();
+      for (let f = startF; f <= state.frameIdx; f++) {
+        const [tx, ty] = getXY(arr, scale, f, tok);
+        if (f === startF) ctx.moveTo(toSX(tx), toSY(ty));
+        else ctx.lineTo(toSX(tx), toSY(ty));
+      }
+      ctx.strokeStyle = hslPhase(phase[tok]);
+      ctx.globalAlpha = 0.28;
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // Token scatter dots
+  for (let tok = 0; tok < P; tok++) {
+    const [x, y] = getXY(arr, scale, state.frameIdx, tok);
+    const sx = toSX(x), sy = toSY(y);
+    const isHov = tok === state.hoverTok;
+    ctx.beginPath();
+    ctx.arc(sx, sy, isHov ? 6.0 : 3.2, 0, Math.PI * 2);
+    ctx.fillStyle = hslPhase(phase[tok]);
+    ctx.fill();
+    ctx.strokeStyle = isHov ? '#ffffff' : 'rgba(2, 6, 23, 0.8)';
+    ctx.lineWidth = isHov ? 2.0 : 0.6;
+    ctx.stroke();
+  }
+
+  // Key token labels (0, 1, inv_k)
+  if (state.showLabels) {
+    const keyToks = [0, 1, refFp.inv_k];
+    ctx.font = 'bold 10.5px ui-monospace, SFMono-Regular, monospace';
+    ctx.fillStyle = '#f8fafc';
+    for (const tok of keyToks) {
+      const [x, y] = getXY(arr, scale, state.frameIdx, tok);
+      ctx.fillText(String(tok), toSX(x) + 5, toSY(y) - 4);
+    }
+  }
+  ctx.restore();
+}
+
+function renderAccChart() {
+  const cv = document.getElementById('accCv');
+  const box = document.getElementById('accBox');
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = box.clientWidth || 320;
+  const h = 92;
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+    cv.width = Math.round(w * dpr);
+    cv.height = Math.round(h * dpr);
+  }
+  const ctx = cv.getContext('2d');
+  ctx.save();
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, w, h);
+
+  const padL = 28, padR = 10, padT = 8, padB = 14;
+  const pw = w - padL - padR, ph = h - padT - padB;
+  const maxEp = Math.max(1, DATA.epochs[F - 1]);
+  const xOf = ep => padL + (ep / maxEp) * pw;
+  const yOf = v => padT + (1 - v / 100) * ph;
+
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+  ctx.lineWidth = 1;
+  for (const pct of [0, 50, 100]) {
+    ctx.beginPath(); ctx.moveTo(padL, yOf(pct)); ctx.lineTo(w - padR, yOf(pct)); ctx.stroke();
+  }
+
+  function plot(vals, color) {
+    ctx.beginPath();
+    for (let i = 0; i < F; i++) {
+      const x = xOf(DATA.epochs[i]), y = yOf(vals[i]);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+  }
+  plot(DATA.train_acc, '#38bdf8');
+  plot(DATA.val_acc, '#f97316');
+
+  const xc = xOf(DATA.epochs[state.frameIdx]);
+  ctx.strokeStyle = '#22c55e';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(xc, padT - 2); ctx.lineTo(xc, h - padB + 2); ctx.stroke();
+
+  ctx.font = '9.5px ui-monospace, SFMono-Regular, monospace';
+  ctx.fillStyle = '#94a3b8';
+  ctx.fillText('100', 2, padT + 4);
+  ctx.fillText('0', 14, h - padB + 3);
+  ctx.restore();
+}
+
+function renderSpecChart() {
+  const cv = document.getElementById('specCv');
+  const box = document.getElementById('specBox');
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = box.clientWidth || 320;
+  const h = 92;
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+    cv.width = Math.round(w * dpr);
+    cv.height = Math.round(h * dpr);
+  }
+  const ctx = cv.getContext('2d');
+  ctx.save();
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, w, h);
+
+  const padL = 28, padR = 10, padT = 8, padB = 14;
+  const pw = w - padL - padR, ph = h - padT - padB;
+  const maxEp = Math.max(1, DATA.epochs[F - 1]);
+  const xOf = ep => padL + (ep / maxEp) * pw;
+  const yOf = v => padT + (1 - Math.min(100, v) / 100) * ph;
+
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+  ctx.lineWidth = 1;
+  for (const pct of [0, 50, 100]) {
+    ctx.beginPath(); ctx.moveTo(padL, yOf(pct)); ctx.lineTo(w - padR, yOf(pct)); ctx.stroke();
+  }
+
+  // Residual non-key energy (dashed gray)
+  ctx.save();
+  ctx.setLineDash([3, 3]);
+  ctx.beginPath();
+  for (let i = 0; i < F; i++) {
+    const x = xOf(DATA.epochs[i]), y = yOf(DATA.residual_energy[i]);
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.strokeStyle = '#94a3b8';
+  ctx.lineWidth = 1.4;
+  ctx.stroke();
+  ctx.restore();
+
+  DATA.fourier_planes.forEach((fp, idx) => {
+    const vals = DATA.freq_energy_series[String(fp.k)];
+    ctx.beginPath();
+    for (let i = 0; i < F; i++) {
+      const x = xOf(DATA.epochs[i]), y = yOf(vals[i]);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = FREQ_PALETTE[idx % FREQ_PALETTE.length];
+    ctx.lineWidth = idx === state.freqIdx ? 2.2 : 1.4;
+    ctx.stroke();
+  });
+
+  const xc = xOf(DATA.epochs[state.frameIdx]);
+  ctx.strokeStyle = '#22c55e';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(xc, padT - 2); ctx.lineTo(xc, h - padB + 2); ctx.stroke();
+
+  ctx.font = '9.5px ui-monospace, SFMono-Regular, monospace';
+  ctx.fillStyle = '#94a3b8';
+  ctx.fillText('100', 2, padT + 4);
+  ctx.fillText('0', 14, h - padB + 3);
+  ctx.restore();
+}
+
+function renderAll() {
+  const ep = DATA.epochs[state.frameIdx];
+  const fp = DATA.fourier_planes[state.freqIdx];
+  document.getElementById('epPill').textContent =
+    `ep ${ep} · tr ${DATA.train_acc[state.frameIdx].toFixed(0)}% · va ${DATA.val_acc[state.frameIdx].toFixed(0)}%`;
+  document.getElementById('fTitle').textContent = `Fixed Final Fourier Plane (k=${fp.k})`;
+  document.getElementById('fSub').textContent =
+    `${DATA.freq_energy_series[String(fp.k)][state.frameIdx].toFixed(1)}% now · ${fp.energy_pct}% final`;
+  document.getElementById('colorKey').textContent =
+    `Left colored by k=${DATA.fourier_planes[0].k} phase · Right by k=${fp.k} phase`;
+
+  drawRingCanvas(
+    document.getElementById('pcaCv'),
+    document.getElementById('pcaBox'),
+    pcaArr,
+    DATA.pca.scale,
+    DATA.pca.lim,
+    fp,
+    true
+  );
+  drawRingCanvas(
+    document.getElementById('fCv'),
+    document.getElementById('fBox'),
+    fourierArrs[state.freqIdx],
+    fp.scale,
+    fp.lim,
+    fp,
+    false
+  );
+  renderAccChart();
+  renderSpecChart();
+
+  if (state.hoverTok >= 0) {
+    const a = state.hoverTok;
+    const phTop = (a * DATA.fourier_planes[0].k) % P;
+    const phCur = (a * fp.k) % P;
+    document.getElementById('hoverToken').textContent =
+      `Token a=${a} · (${DATA.fourier_planes[0].k}·a mod ${P})=${phTop} · (${fp.k}·a mod ${P})=${phCur}`;
+  } else {
+    document.getElementById('hoverToken').textContent =
+      'Hover any token dot to highlight it across both projections';
+  }
+}
+
+function hitTestCanvas(box, arr, scale, lim, evt) {
+  const rect = box.getBoundingClientRect();
+  const mx = evt.clientX - rect.left;
+  const my = evt.clientY - rect.top;
+  const side = Math.min(rect.width, rect.height) - 24;
+  const cx = rect.width * 0.5, cy = rect.height * 0.5;
+  let best = -1, bestD2 = 144; // 12px hit radius
+  for (let tok = 0; tok < P; tok++) {
+    const [x, y] = getXY(arr, scale, state.frameIdx, tok);
+    const sx = cx + (x / lim) * (side * 0.5);
+    const sy = cy - (y / lim) * (side * 0.5);
+    const d2 = (mx - sx) * (mx - sx) + (my - sy) * (my - sy);
+    if (d2 < bestD2) { bestD2 = d2; best = tok; }
+  }
+  return best;
+}
+
+const pcaBox = document.getElementById('pcaBox');
+const fBox = document.getElementById('fBox');
+pcaBox.addEventListener('pointermove', e => {
+  const tok = hitTestCanvas(pcaBox, pcaArr, DATA.pca.scale, DATA.pca.lim, e);
+  if (tok !== state.hoverTok) { state.hoverTok = tok; renderAll(); }
+});
+fBox.addEventListener('pointermove', e => {
+  const fp = DATA.fourier_planes[state.freqIdx];
+  const tok = hitTestCanvas(fBox, fourierArrs[state.freqIdx], fp.scale, fp.lim, e);
+  if (tok !== state.hoverTok) { state.hoverTok = tok; renderAll(); }
+});
+pcaBox.addEventListener('pointerleave', () => { if (state.hoverTok !== -1) { state.hoverTok = -1; renderAll(); } });
+fBox.addEventListener('pointerleave', () => { if (state.hoverTok !== -1) { state.hoverTok = -1; renderAll(); } });
+
+function setPlaying(on) {
+  state.playing = on;
+  document.getElementById('btnPlay').textContent = on ? '⏸ Pause' : '▶ Play';
+  if (state.timer) { clearInterval(state.timer); state.timer = null; }
+  if (on) {
+    if (state.frameIdx >= F - 1) state.frameIdx = 0;
+    state.timer = setInterval(() => {
+      state.frameIdx = (state.frameIdx + 1) % F;
+      rngFrame.value = String(state.frameIdx);
+      renderAll();
+    }, state.speedMs);
+  }
+}
+
+function nearestFrame(targetEp) {
+  let best = 0, bestD = Infinity;
+  for (let i = 0; i < F; i++) {
+    const d = Math.abs(DATA.epochs[i] - targetEp);
+    if (d < bestD) { bestD = d; best = i; }
+  }
+  return best;
+}
+
+document.getElementById('btnPlay').addEventListener('click', () => setPlaying(!state.playing));
+rngFrame.addEventListener('input', e => { setPlaying(false); state.frameIdx = Number(e.target.value); renderAll(); });
+selFreq.addEventListener('change', e => { state.freqIdx = Number(e.target.value); renderAll(); });
+document.getElementById('selSpeed').addEventListener('change', e => {
+  state.speedMs = Number(e.target.value);
+  if (state.playing) setPlaying(true);
+});
+document.getElementById('chkRing').addEventListener('change', e => { state.showRing = e.target.checked; renderAll(); });
+document.getElementById('chkGhost').addEventListener('change', e => { state.showGhost = e.target.checked; renderAll(); });
+document.getElementById('chkTrails').addEventListener('change', e => { state.showTrails = e.target.checked; renderAll(); });
+document.getElementById('chkLabels').addEventListener('change', e => { state.showLabels = e.target.checked; renderAll(); });
+
+document.getElementById('jmpStart').addEventListener('click', () => { setPlaying(false); state.frameIdx = 0; rngFrame.value = '0'; renderAll(); });
+document.getElementById('jmpMem').addEventListener('click', () => {
+  setPlaying(false);
+  state.frameIdx = DATA.mem_epoch != null ? nearestFrame(DATA.mem_epoch) : Math.floor(F / 4);
+  rngFrame.value = String(state.frameIdx);
+  renderAll();
+});
+document.getElementById('jmpGrok').addEventListener('click', () => {
+  setPlaying(false);
+  state.frameIdx = DATA.grok_epoch != null ? nearestFrame(DATA.grok_epoch) : Math.floor(F / 2);
+  rngFrame.value = String(state.frameIdx);
+  renderAll();
+});
+document.getElementById('jmpEnd').addEventListener('click', () => {
+  setPlaying(false);
+  state.frameIdx = F - 1;
+  rngFrame.value = String(state.frameIdx);
+  renderAll();
+});
+
+function jumpFromChart(box, evt) {
+  setPlaying(false);
+  const rect = box.getBoundingClientRect();
+  const padL = 28, padR = 10;
+  const frac = Math.max(0, Math.min(1, (evt.clientX - rect.left - padL) / Math.max(1, rect.width - padL - padR)));
+  state.frameIdx = nearestFrame(frac * DATA.epochs[F - 1]);
+  rngFrame.value = String(state.frameIdx);
+  renderAll();
+}
+document.getElementById('accBox').addEventListener('click', e => jumpFromChart(document.getElementById('accBox'), e));
+document.getElementById('specBox').addEventListener('click', e => jumpFromChart(document.getElementById('specBox'), e));
+window.addEventListener('resize', renderAll);
+
+renderAll();
+</script>
+</body>
+</html>

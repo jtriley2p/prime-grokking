@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>__TITLE__</title>
+<style>
+__BASE_CSS__
+.scrubber {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 8px 10px;
+  border-radius: calc(var(--radius, 8px) - 2px);
+  background: var(--secondary, rgba(148, 163, 184, 0.08));
+  border: 1px solid var(--border, rgba(148, 163, 184, 0.18));
+}
+.scrubber input[type="range"] {
+  flex: 1 1 150px;
+  accent-color: var(--primary, #38bdf8);
+  cursor: pointer;
+}
+.ep-pill {
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, monospace);
+  font-size: 12px;
+  font-weight: 600;
+  min-width: 170px;
+  text-align: right;
+  color: var(--foreground, #f8fafc);
+}
+.mlp-canvas-wrap {
+  position: relative;
+  width: 100%;
+  height: 224px;
+  border-radius: calc(var(--radius, 8px) - 2px);
+  border: 1px solid var(--border, rgba(148, 163, 184, 0.22));
+  background: var(--code-background, rgba(2, 6, 23, 0.6));
+  overflow: hidden;
+  cursor: pointer;
+}
+.mlp-canvas-wrap canvas {
+  display: block;
+  width: 100%;
+  height: 224px;
+}
+.sub-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, monospace);
+  font-size: 11px;
+  color: var(--muted-foreground, #94a3b8);
+}
+.colorbar-mini {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.cbar {
+  width: 110px;
+  height: 7px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #0b1120 0%, #3b0f70 25%, #8c2981 48%, #de4968 70%, #fe9f6d 88%, #fcfdbf 100%);
+  border: 1px solid var(--border, rgba(148, 163, 184, 0.2));
+}
+.acc-wrap {
+  margin-top: 8px;
+  height: 62px;
+  border-radius: calc(var(--radius, 8px) - 2px);
+  border: 1px solid var(--border, rgba(148, 163, 184, 0.18));
+  background: var(--code-background, rgba(2, 6, 23, 0.45));
+  overflow: hidden;
+  cursor: pointer;
+}
+.acc-wrap canvas {
+  display: block;
+  width: 100%;
+  height: 62px;
+}
+.detail-grid {
+  display: grid;
+  grid-template-columns: 296px 1fr;
+  gap: 16px;
+  align-items: start;
+}
+.detail-grid.multi-op {
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+@media (max-width: 620px) {
+  .detail-grid { grid-template-columns: 1fr; }
+}
+.multi-2d-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+@media (max-width: 580px) {
+  .multi-2d-row { grid-template-columns: 1fr; }
+}
+.op-grid-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border-radius: calc(var(--radius, 8px) - 1px);
+  border: 1px solid var(--border, rgba(148, 163, 184, 0.22));
+  background: var(--code-background, rgba(2, 6, 23, 0.4));
+}
+.op-grid-hdr {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, monospace);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--foreground, #f8fafc);
+}
+.op-grid-sub {
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, monospace);
+  font-size: 10.5px;
+  color: var(--muted-foreground, #94a3b8);
+}
+.op-grid-canvas-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  max-width: 310px;
+  margin: 0 auto;
+  border-radius: 6px;
+  border: 1px solid var(--border, rgba(148, 163, 184, 0.24));
+  background: var(--code-background, rgba(2, 6, 23, 0.6));
+  overflow: hidden;
+  cursor: crosshair;
+}
+.op-grid-canvas-wrap canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+.multi-caption-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, monospace);
+  font-size: 11px;
+  color: var(--muted-foreground, #94a3b8);
+}
+.grid2d-wrap {
+  position: relative;
+  width: 296px;
+  height: 296px;
+  max-width: 100%;
+  border-radius: calc(var(--radius, 8px) - 2px);
+  border: 1px solid var(--border, rgba(148, 163, 184, 0.24));
+  background: var(--code-background, rgba(2, 6, 23, 0.6));
+  overflow: hidden;
+  cursor: crosshair;
+}
+.grid2d-wrap canvas {
+  display: block;
+  width: 296px;
+  height: 296px;
+  image-rendering: pixelated;
+}
+.grid2d-caption {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, monospace);
+  font-size: 11px;
+  color: var(--muted-foreground, #94a3b8);
+  margin-top: 6px;
+  width: 296px;
+}
+.detail-side {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.detail-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+.rep-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.rep-btn {
+  appearance: none;
+  border: 1px solid var(--border, rgba(148, 163, 184, 0.25));
+  background: var(--secondary, rgba(148, 163, 184, 0.10));
+  color: var(--foreground, #e2e8f0);
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, monospace);
+  font-size: 11px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.rep-btn:hover { background: var(--secondary, rgba(148, 163, 184, 0.22)); }
+.rep-btn.active {
+  border-color: var(--primary, #38bdf8);
+  background: rgba(56, 189, 248, 0.16);
+}
+.spark-wrap {
+  height: 98px;
+  border-radius: calc(var(--radius, 8px) - 2px);
+  border: 1px solid var(--border, rgba(148, 163, 184, 0.18));
+  background: var(--code-background, rgba(2, 6, 23, 0.45));
+  overflow: hidden;
+  cursor: pointer;
+}
+.spark-wrap canvas {
+  display: block;
+  width: 100%;
+  height: 98px;
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="panel">
+    <div class="toolbar">
+      <div class="seg" role="tablist">
+        <button id="mPurity" class="active" type="button">Fourier Purity</button>
+        <button id="mMean" type="button">Mean Act</button>
+        <button id="mStd" type="button">Std / Spread</button>
+      </div>
+      <div class="seg" role="tablist">
+        <button id="ordFreq" class="active" type="button">Group by Freq</button>
+        <button id="ordIdx" type="button">Index 0..N</button>
+      </div>
+    </div>
+
+    <div class="scrubber">
+      <button class="btn" id="btnPlay" type="button">▶ Play</button>
+      <input type="range" id="rngEp" min="0" max="0" value="0" />
+      <button class="btn" id="jmpStart" type="button">Ep 0</button>
+      <button class="btn" id="jmpMem" type="button">Mem</button>
+      <button class="btn" id="jmpGrok" type="button">Grok</button>
+      <button class="btn" id="jmpEnd" type="button">Final</button>
+      <div class="ep-pill" id="epPill">ep 0</div>
+    </div>
+
+    <div class="mlp-canvas-wrap" id="mlpWrap" title="Tap any neuron tile to inspect its 2D (a, b) activation grid below">
+      <canvas id="mlpCv"></canvas>
+    </div>
+
+    <div class="sub-bar">
+      <span id="hoverInfo">Tap any neuron tile above to inspect it below</span>
+      <span class="colorbar-mini">
+        <span id="cbarMin">0.0</span>
+        <span class="cbar"></span>
+        <span id="cbarMax">1.0</span>
+      </span>
+    </div>
+
+    <div class="acc-wrap" id="accWrap" title="Click to jump epoch">
+      <canvas id="accCv"></canvas>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="toolbar" style="margin-bottom:10px;">
+      <div style="font-weight:600;font-size:13px;" id="detailTitle">Selected Neuron</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <div class="seg" role="tablist" id="scaleSeg" style="display:none;">
+          <button id="scShared" class="active" type="button">Shared Scale</button>
+          <button id="scAuto" type="button">Per-Op Scale</button>
+        </div>
+        <div class="seg" role="tablist">
+          <button id="axRaw" class="active" type="button">Raw (a, b)</button>
+          <button id="axPhase" type="button">Phase-Folded (k·a, k·b)</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="detail-grid" id="detailGrid">
+      <div id="singleGridBox">
+        <div class="grid2d-wrap" id="grid2dWrap">
+          <canvas id="grid2dCv"></canvas>
+        </div>
+        <div class="grid2d-caption">
+          <span id="axisCaption">y: a, x: b (0..P-1)</span>
+          <span id="pixelReadout">hover grid for (a,b)</span>
+        </div>
+      </div>
+
+      <div id="multiGridBox" style="display:none;">
+        <div class="multi-2d-row" id="multi2dRow"></div>
+        <div class="multi-caption-bar" style="margin-top:6px;">
+          <span id="multiAxisCaption">y: a, x: b (0..P-1)</span>
+          <span id="multiPixelReadout">hover either grid to compare (a, b)</span>
+        </div>
+      </div>
+
+      <div class="detail-side">
+        <div class="detail-stats" id="singleStats">
+          <div class="stat-card">
+            <div class="stat-label">Dominant Freq / Purity</div>
+            <div class="stat-val" id="stFreq">—</div>
+            <div class="stat-sub" id="stFreqSub">—</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Grid Activation (a, b)</div>
+            <div class="stat-val" id="stAct">—</div>
+            <div class="stat-sub" id="stActSub">—</div>
+          </div>
+        </div>
+
+        <div>
+          <div class="stat-label" style="margin-bottom:5px;">Jump to Top Neuron</div>
+          <div class="rep-row" id="repRow"></div>
+        </div>
+
+        <div>
+          <div class="stat-label" style="margin-bottom:4px;display:flex;justify-content:space-between;">
+            <span>Selected Neuron Over Epochs</span>
+            <span id="sparkLegend" style="text-transform:none;font-family:var(--font-mono,monospace);font-size:10.5px;">
+              <span style="color:#f97316;">■ purity</span> · <span style="color:#38bdf8;">■ mean</span>
+            </span>
+          </div>
+          <div class="spark-wrap" id="sparkWrap" title="Click to jump epoch">
+            <canvas id="sparkCv"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+if (!getComputedStyle(document.documentElement).getPropertyValue('--background').trim()) {
+  document.body.classList.add('standalone-fallback');
+}
+
+const DATA = __DATA_JSON__;
+
+// Decode compact binary payload synchronously once
+const binStr = atob(DATA.bin_b64);
+const rawU8 = new Uint8Array(binStr.length);
+for (let i = 0; i < binStr.length; i++) rawU8[i] = binStr.charCodeAt(i);
+const rawBuf = rawU8.buffer;
+
+const P = DATA.p;
+const H = DATA.n_heads;
+const N = DATA.n_neurons;
+const R = DATA.rank;
+
+const OPS = Array.isArray(DATA.ops) && DATA.ops.length > 0 ? DATA.ops : [DATA.op || '+'];
+const HAS_MULTI_OP = OPS.length > 1 && DATA.kf_meta.length > 0 && Array.isArray(DATA.kf_meta[0].cb_op_offs);
+
+const keyframes = DATA.kf_meta.map(m => {
+  let o = m.off;
+  const s_a = new Int8Array(rawBuf, o, H * P); o += H * P;
+  const s_b = new Int8Array(rawBuf, o, H * P); o += H * P;
+  const va  = new Int8Array(rawBuf, o, H * P * R); o += H * P * R;
+  const vb  = new Int8Array(rawBuf, o, H * P * R); o += H * P * R;
+  const wi  = new Int8Array(rawBuf, o, N * R);
+  let o2 = m.off + m.cb_off;
+  const cb = new Int16Array(rawBuf, o2, N); o2 += N * 2;
+  const mn = new Uint8Array(rawBuf, o2, N); o2 += N;
+  const sd = new Uint8Array(rawBuf, o2, N); o2 += N;
+  const pu = new Uint8Array(rawBuf, o2, N);
+  const cb_by_op = HAS_MULTI_OP ? m.cb_op_offs.map(off => new Int16Array(rawBuf, off, N)) : null;
+  const pu_by_op = HAS_MULTI_OP ? m.pu_op_offs.map(off => new Uint8Array(rawBuf, off, N)) : null;
+  return { ...m, s_a, s_b, va, vb, wi, cb, mn, sd, pu, cb_by_op, pu_by_op };
+});
+
+// Precompute 256-entry inferno RGBA LUT for ultra-fast ImageData rendering
+const CMAP = [
+  [0.00, [11, 17, 32]],
+  [0.22, [59, 15, 112]],
+  [0.45, [140, 41, 129]],
+  [0.68, [222, 73, 104]],
+  [0.86, [254, 159, 109]],
+  [1.00, [252, 253, 191]],
+];
+const LUT = new Uint8ClampedArray(256 * 3);
+for (let v = 0; v < 256; v++) {
+  const x = v / 255;
+  for (let i = 0; i < CMAP.length - 1; i++) {
+    const [t0, c0] = CMAP[i];
+    const [t1, c1] = CMAP[i + 1];
+    if (x >= t0 && x <= t1) {
+      const f = (x - t0) / Math.max(1e-6, t1 - t0);
+      LUT[v * 3]     = Math.round(c0[0] + f * (c1[0] - c0[0]));
+      LUT[v * 3 + 1] = Math.round(c0[1] + f * (c1[1] - c0[1]));
+      LUT[v * 3 + 2] = Math.round(c0[2] + f * (c1[2] - c0[2]));
+      break;
+    }
+  }
+}
+
+function lutCss(norm) {
+  const idx = Math.max(0, Math.min(255, Math.round(norm * 255))) * 3;
+  return `rgb(${LUT[idx]},${LUT[idx + 1]},${LUT[idx + 2]})`;
+}
+
+// Modular inverse for phase-folded axis ordering
+function modInv(k, p) {
+  let t = 0, newT = 1, r = p, newR = ((k % p) + p) % p;
+  while (newR !== 0) {
+    const q = Math.floor(r / newR);
+    [t, newT] = [newT, t - q * newT];
+    [r, newR] = [newR, r - q * newR];
+  }
+  return t < 0 ? t + p : t;
+}
+
+const phaseOrderCache = {};
+function getPhaseOrder(k) {
+  if (phaseOrderCache[k]) return phaseOrderCache[k];
+  const inv = modInv(k, P);
+  const ord = new Int32Array(P);
+  for (let j = 0; j < P; j++) ord[j] = (j * inv) % P;
+  phaseOrderCache[k] = ord;
+  return ord;
+}
+
+const state = {
+  metric: 'purity', // 'purity' | 'mean' | 'std'
+  orderMode: 'freq', // 'freq' | 'idx'
+  axisMode: 'raw', // 'raw' | 'phase'
+  sharedScale: true,
+  kfIdx: keyframes.length - 1,
+  selectedNeuron: (HAS_MULTI_OP && Array.isArray(DATA.op_reps) && DATA.op_reps.length > 0)
+    ? DATA.op_reps[0].neuron
+    : (DATA.top_reps.length > 0 ? DATA.top_reps[0].neuron : 0),
+  hoverNeuron: -1,
+  playing: false,
+  timer: null,
+  lastGrid: new Float32Array(P * P),
+  lastGrids: OPS.map(() => new Float32Array(P * P)),
+  lastGridMax: 1.0,
+};
+
+const multiOpCanvases = [];
+if (HAS_MULTI_OP) {
+  document.getElementById('detailGrid').classList.add('multi-op');
+  document.getElementById('singleGridBox').style.display = 'none';
+  document.getElementById('singleStats').style.display = 'none';
+  document.getElementById('multiGridBox').style.display = 'block';
+  document.getElementById('scaleSeg').style.display = 'inline-flex';
+  document.getElementById('sparkLegend').innerHTML =
+    `<span style="color:#38bdf8;">■ purity (${OPS[0]})</span> · <span style="color:#f97316;">■ purity (${OPS[1]})</span>`;
+
+  const rowEl = document.getElementById('multi2dRow');
+  OPS.forEach((op, oIdx) => {
+    const card = document.createElement('div');
+    card.className = 'op-grid-card';
+    card.innerHTML = `
+      <div class="op-grid-hdr">
+        <span>op = '${op}'  (a ${op} b)</span>
+        <span id="opPur_${oIdx}">—</span>
+      </div>
+      <div class="op-grid-canvas-wrap" id="opWrap_${oIdx}">
+        <canvas id="opCv_${oIdx}"></canvas>
+      </div>
+      <div class="op-grid-sub" id="opStat_${oIdx}">—</div>
+    `;
+    rowEl.appendChild(card);
+    const wrap = card.querySelector(`#opWrap_${oIdx}`);
+    const cv = card.querySelector(`#opCv_${oIdx}`);
+    wrap.addEventListener('pointermove', e => handleMultiGridHover(wrap, e));
+    multiOpCanvases.push(cv);
+  });
+}
+
+const idxOrder = Array.from({ length: N }, (_, i) => i);
+const rngEp = document.getElementById('rngEp');
+rngEp.max = String(keyframes.length - 1);
+rngEp.value = String(state.kfIdx);
+
+function currentOrder() {
+  return state.orderMode === 'freq' ? DATA.freq_order : idxOrder;
+}
+
+function getMetricValue(kf, j) {
+  if (state.metric === 'purity') return kf.pu[j] * kf.sc[8];
+  if (state.metric === 'mean') return kf.mn[j] * kf.sc[6];
+  return kf.sd[j] * kf.sc[7];
+}
+
+function getMetricScale(kf) {
+  if (state.metric === 'purity') return 1.0;
+  if (state.metric === 'mean') return Math.max(0.1, 255 * kf.sc[6]);
+  return Math.max(0.1, 255 * kf.sc[7]);
+}
+
+// Reconstruct exact P x P activation grid for neuron j at keyframe kf in ~1.5ms
+const uaBuf = new Float32Array(H * P);
+const ubBuf = new Float32Array(H * P);
+const uopBuf = new Float32Array(H);
+const ueqBuf = new Float32Array(H);
+const saF = new Float32Array(H * P);
+const sbF = new Float32Array(H * P);
+
+function computeNeuronGrid(kf, j, opIdx, outBuf) {
+  const [sc_sa, sc_sb, sc_va, sc_vb, sc_wi, sc_cb] = kf.sc;
+  const wOff = j * R;
+  const useMulti = HAS_MULTI_OP && kf.cb_by_op && typeof opIdx === 'number';
+  const c0 = useMulti ? kf.cb_by_op[opIdx][j] * kf.cb_op_scs[opIdx] : kf.cb[j] * sc_cb;
+  const vopCur = useMulti ? kf.vop_by_op[opIdx] : kf.vop;
+  const sopCur = useMulti ? kf.s_op_by_op[opIdx] : kf.s_op;
+
+  for (let h = 0; h < H; h++) {
+    let uop = 0, ueq = 0;
+    for (let r = 0; r < R; r++) {
+      const wr = kf.wi[wOff + r] * sc_wi;
+      uop += wr * vopCur[h][r];
+      ueq += wr * kf.veq[h][r];
+    }
+    uopBuf[h] = uop;
+    ueqBuf[h] = ueq;
+
+    const hP = h * P;
+    for (let a = 0; a < P; a++) {
+      saF[hP + a] = kf.s_a[hP + a] * sc_sa;
+      sbF[hP + a] = kf.s_b[hP + a] * sc_sb;
+      const vOff = (hP + a) * R;
+      let dotA = 0, dotB = 0;
+      for (let r = 0; r < R; r++) {
+        const wr = kf.wi[wOff + r] * sc_wi;
+        dotA += wr * kf.va[vOff + r];
+        dotB += wr * kf.vb[vOff + r];
+      }
+      uaBuf[hP + a] = dotA * sc_va;
+      ubBuf[hP + a] = dotB * sc_vb;
+    }
+  }
+
+  const out = outBuf || state.lastGrid;
+  let gMax = 0, gSum = 0, activeCnt = 0;
+  const isGelu = DATA.activation === 'gelu';
+
+  for (let a = 0; a < P; a++) {
+    const rowOff = a * P;
+    for (let b = 0; b < P; b++) {
+      let pre = c0;
+      for (let h = 0; h < H; h++) {
+        const hP = h * P;
+        const la = saF[hP + a];
+        const lb = sbF[hP + b];
+        const lop = sopCur[h];
+        const leq = kf.s_eq[h];
+        let mx = la > lb ? la : lb;
+        if (lop > mx) mx = lop;
+        if (leq > mx) mx = leq;
+        const ea = Math.exp(la - mx);
+        const eb = Math.exp(lb - mx);
+        const eop = Math.exp(lop - mx);
+        const eeq = Math.exp(leq - mx);
+        pre += (ea * uaBuf[hP + a] + eb * ubBuf[hP + b] + eop * uopBuf[h] + eeq * ueqBuf[h]) / (ea + eb + eop + eeq);
+      }
+      let act;
+      if (isGelu) {
+        act = 0.5 * pre * (1 + Math.tanh(0.7978845608 * (pre + 0.044715 * pre * pre * pre)));
+      } else {
+        act = pre > 0 ? pre : 0;
+      }
+      out[rowOff + b] = act;
+      if (act > gMax) gMax = act;
+      if (act > 0) activeCnt++;
+      gSum += act;
+    }
+  }
+  state.lastGridMax = gMax;
+  return { max: gMax, mean: gSum / (P * P), activePct: (100 * activeCnt) / (P * P) };
+}
+
+function renderMlpGrid() {
+  const cv = document.getElementById('mlpCv');
+  const wrap = document.getElementById('mlpWrap');
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = wrap.clientWidth || 680;
+  const h = 224;
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+    cv.width = Math.round(w * dpr);
+    cv.height = Math.round(h * dpr);
+  }
+  const ctx = cv.getContext('2d');
+  ctx.save();
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, w, h);
+
+  const kf = keyframes[state.kfIdx];
+  const ord = currentOrder();
+  const rows = DATA.grid_rows;
+  const cols = DATA.grid_cols;
+  const pad = 6;
+  const gap = 2;
+  const cw = (w - pad * 2 - gap * (cols - 1)) / cols;
+  const ch = (h - pad * 2 - gap * (rows - 1)) / rows;
+  const vmax = getMetricScale(kf);
+
+  document.getElementById('cbarMin').textContent = state.metric === 'purity' ? '0%' : '0.0';
+  document.getElementById('cbarMax').textContent = state.metric === 'purity' ? '100%' : vmax.toFixed(1);
+
+  let selRect = null;
+  let hovRect = null;
+
+  for (let pos = 0; pos < N; pos++) {
+    const j = ord[pos];
+    const r = Math.floor(pos / cols);
+    const c = pos % cols;
+    const x = pad + c * (cw + gap);
+    const y = pad + r * (ch + gap);
+    const val = getMetricValue(kf, j);
+    ctx.fillStyle = lutCss(val / vmax);
+    ctx.fillRect(x, y, cw, ch);
+
+    if (j === state.selectedNeuron) selRect = { x, y, cw, ch };
+    if (j === state.hoverNeuron) hovRect = { x, y, cw, ch };
+  }
+
+  if (hovRect) {
+    ctx.strokeStyle = 'rgba(248, 250, 252, 0.75)';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(hovRect.x - 0.5, hovRect.y - 0.5, hovRect.cw + 1, hovRect.ch + 1);
+  }
+  if (selRect) {
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 2.2;
+    ctx.strokeRect(selRect.x - 1, selRect.y - 1, selRect.cw + 2, selRect.ch + 2);
+  }
+
+  const jShow = state.hoverNeuron >= 0 ? state.hoverNeuron : state.selectedNeuron;
+  const tag = state.hoverNeuron >= 0 ? 'Hover' : 'Selected';
+  const puVal = (kf.pu[jShow] * kf.sc[8] * 100).toFixed(1);
+  const mnVal = (kf.mn[jShow] * kf.sc[6]).toFixed(2);
+  document.getElementById('hoverInfo').textContent =
+    `${tag}: Neuron #${jShow} · final k=${DATA.final_dom_freq[jShow]} · purity ${puVal}% · mean ${mnVal}`;
+
+  ctx.restore();
+}
+
+function paintGridToCanvas(cv, grid, vmax, phaseOrd) {
+  if (cv.width !== P || cv.height !== P) {
+    cv.width = P;
+    cv.height = P;
+  }
+  const ctx = cv.getContext('2d');
+  const img = ctx.createImageData(P, P);
+  const px = img.data;
+  const invMax = vmax > 1e-6 ? 255 / vmax : 0;
+
+  for (let row = 0; row < P; row++) {
+    const aIdx = P - 1 - row;
+    const a = phaseOrd ? phaseOrd[aIdx] : aIdx;
+    const gRow = a * P;
+    const imgRow = row * P;
+    for (let col = 0; col < P; col++) {
+      const b = phaseOrd ? phaseOrd[col] : col;
+      const cIdx = Math.max(0, Math.min(255, Math.round(grid[gRow + b] * invMax))) * 3;
+      const p4 = (imgRow + col) * 4;
+      px[p4]     = LUT[cIdx];
+      px[p4 + 1] = LUT[cIdx + 1];
+      px[p4 + 2] = LUT[cIdx + 2];
+      px[p4 + 3] = 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+}
+
+function render2DDetail() {
+  const kf = keyframes[state.kfIdx];
+  const j = state.selectedNeuron;
+  const kFreq = DATA.final_dom_freq[j];
+  const phaseOrd = state.axisMode === 'phase' && kFreq > 0 ? getPhaseOrder(kFreq) : null;
+
+  if (HAS_MULTI_OP) {
+    const statsByOp = OPS.map((_, oIdx) => computeNeuronGrid(kf, j, oIdx, state.lastGrids[oIdx]));
+    const sharedMax = Math.max(1e-6, ...statsByOp.map(s => s.max));
+    OPS.forEach((op, oIdx) => {
+      const vmax = state.sharedScale ? sharedMax : Math.max(1e-6, statsByOp[oIdx].max);
+      paintGridToCanvas(multiOpCanvases[oIdx], state.lastGrids[oIdx], vmax, phaseOrd);
+      const puPct = kf.pu_by_op ? (kf.pu_by_op[oIdx][j] / 255.0 * 100).toFixed(1) : '—';
+      const st = statsByOp[oIdx];
+      document.getElementById(`opPur_${oIdx}`).textContent = `purity ${puPct}%`;
+      document.getElementById(`opStat_${oIdx}`).textContent =
+        `max ${st.max.toFixed(2)} · mean ${st.mean.toFixed(2)} · active ${st.activePct.toFixed(0)}%`;
+    });
+    document.getElementById('detailTitle').textContent =
+      `Neuron #${j} (k=${kFreq}) — Side-by-Side (${OPS.join(' vs ')}) at Epoch ${DATA.epochs[state.kfIdx]}`;
+    document.getElementById('multiAxisCaption').textContent =
+      phaseOrd
+        ? `axes folded by k=${kFreq} phase · ${state.sharedScale ? `shared vmax=${sharedMax.toFixed(2)}` : 'per-op scale'}`
+        : `y: a, x: b (0..${P - 1}) · ${state.sharedScale ? `shared vmax=${sharedMax.toFixed(2)}` : 'per-op scale'}`;
+    document.querySelectorAll('.rep-btn').forEach(btn => {
+      btn.classList.toggle('active', Number(btn.dataset.neuron) === j);
+    });
+    return;
+  }
+
+  const stats = computeNeuronGrid(kf, j, null, state.lastGrid);
+  paintGridToCanvas(document.getElementById('grid2dCv'), state.lastGrid, stats.max, phaseOrd);
+
+  const puNow = (kf.pu[j] * kf.sc[8] * 100).toFixed(1);
+  const puFinal = (keyframes[keyframes.length - 1].pu[j] * keyframes[keyframes.length - 1].sc[8] * 100).toFixed(1);
+  document.getElementById('detailTitle').textContent =
+    `Neuron #${j} — 2D (${P}×${P}) Activation Grid at Epoch ${DATA.epochs[state.kfIdx]}`;
+  document.getElementById('stFreq').textContent = `k=${kFreq} · ${puNow}%`;
+  document.getElementById('stFreqSub').textContent = `Final purity: ${puFinal}% at ep ${DATA.epochs[keyframes.length - 1]}`;
+  document.getElementById('stAct').textContent = `max ${stats.max.toFixed(2)}`;
+  document.getElementById('stActSub').textContent = `mean ${stats.mean.toFixed(2)} · active ${stats.activePct.toFixed(0)}% of pairs`;
+  document.getElementById('axisCaption').textContent =
+    phaseOrd ? `axes folded by k=${kFreq} phase` : `y: a, x: b (0..${P - 1})`;
+
+  // Update rep buttons active state
+  document.querySelectorAll('.rep-btn').forEach(btn => {
+    btn.classList.toggle('active', Number(btn.dataset.neuron) === j);
+  });
+}
+
+function renderAccStrip() {
+  const cv = document.getElementById('accCv');
+  const wrap = document.getElementById('accWrap');
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = wrap.clientWidth || 680;
+  const h = 62;
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+    cv.width = Math.round(w * dpr);
+    cv.height = Math.round(h * dpr);
+  }
+  const ctx = cv.getContext('2d');
+  ctx.save();
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, w, h);
+
+  const padL = 32, padR = 12, padT = 8, padB = 14;
+  const pw = w - padL - padR;
+  const ph = h - padT - padB;
+  const maxEp = Math.max(1, DATA.epochs[DATA.epochs.length - 1]);
+  const xOf = ep => padL + (ep / maxEp) * pw;
+  const yOf = pct => padT + (1 - pct / 100) * ph;
+
+  function line(vals, color) {
+    ctx.beginPath();
+    for (let i = 0; i < DATA.epochs.length; i++) {
+      const x = xOf(DATA.epochs[i]);
+      const y = yOf(vals[i]);
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.7;
+    ctx.stroke();
+  }
+  line(DATA.train_acc, '#38bdf8');
+  line(DATA.val_acc, '#f97316');
+
+  const xc = xOf(DATA.epochs[state.kfIdx]);
+  ctx.strokeStyle = '#22c55e';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(xc, padT - 2); ctx.lineTo(xc, h - padB + 2); ctx.stroke();
+
+  ctx.font = '10px ui-monospace, SFMono-Regular, monospace';
+  ctx.fillStyle = '#94a3b8';
+  ctx.fillText('100%', 2, padT + 4);
+  ctx.fillText('0%', 10, h - padB + 3);
+  ctx.fillStyle = '#38bdf8';
+  ctx.fillText('Train', w - 88, padT + 9);
+  ctx.fillStyle = '#f97316';
+  ctx.fillText('Val', w - 40, padT + 9);
+  ctx.restore();
+}
+
+function renderNeuronSparkline() {
+  const cv = document.getElementById('sparkCv');
+  const wrap = document.getElementById('sparkWrap');
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = wrap.clientWidth || 320;
+  const h = 98;
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+    cv.width = Math.round(w * dpr);
+    cv.height = Math.round(h * dpr);
+  }
+  const ctx = cv.getContext('2d');
+  ctx.save();
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, w, h);
+
+  const j = state.selectedNeuron;
+  const padL = 8, padR = 8, padT = 10, padB = 12;
+  const pw = w - padL - padR;
+  const ph = h - padT - padB;
+  const maxEp = Math.max(1, DATA.epochs[DATA.epochs.length - 1]);
+  const xOf = ep => padL + (ep / maxEp) * pw;
+
+  const puVals = keyframes.map(kf => kf.pu[j] * kf.sc[8]);
+  const mnVals = keyframes.map(kf => kf.mn[j] * kf.sc[6]);
+  const mnMax = Math.max(0.1, ...mnVals);
+
+  function drawSeries(vals, vmax, color) {
+    ctx.beginPath();
+    for (let i = 0; i < keyframes.length; i++) {
+      const x = xOf(DATA.epochs[i]);
+      const y = padT + (1 - Math.min(1, vals[i] / vmax)) * ph;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.9;
+    ctx.stroke();
+  }
+  if (HAS_MULTI_OP && keyframes[0].pu_by_op) {
+    const p0 = keyframes.map(kf => kf.pu_by_op[0][j] / 255.0);
+    const p1 = keyframes.map(kf => kf.pu_by_op[1][j] / 255.0);
+    drawSeries(p0, 1.0, '#38bdf8');
+    drawSeries(p1, 1.0, '#f97316');
+  } else {
+    drawSeries(mnVals, mnMax, '#38bdf8');
+    drawSeries(puVals, 1.0, '#f97316');
+  }
+
+  const xc = xOf(DATA.epochs[state.kfIdx]);
+  ctx.strokeStyle = '#22c55e';
+  ctx.lineWidth = 1.8;
+  ctx.beginPath(); ctx.moveTo(xc, padT - 2); ctx.lineTo(xc, h - padB + 2); ctx.stroke();
+  ctx.restore();
+}
+
+function renderAll() {
+  const ep = DATA.epochs[state.kfIdx];
+  document.getElementById('epPill').textContent =
+    `ep ${ep} · tr ${DATA.train_acc[state.kfIdx].toFixed(0)}% · va ${DATA.val_acc[state.kfIdx].toFixed(0)}%`;
+
+  document.getElementById('mPurity').classList.toggle('active', state.metric === 'purity');
+  document.getElementById('mMean').classList.toggle('active', state.metric === 'mean');
+  document.getElementById('mStd').classList.toggle('active', state.metric === 'std');
+  document.getElementById('ordFreq').classList.toggle('active', state.orderMode === 'freq');
+  document.getElementById('ordIdx').classList.toggle('active', state.orderMode === 'idx');
+  document.getElementById('axRaw').classList.toggle('active', state.axisMode === 'raw');
+  document.getElementById('axPhase').classList.toggle('active', state.axisMode === 'phase');
+  if (HAS_MULTI_OP) {
+    document.getElementById('scShared').classList.toggle('active', state.sharedScale);
+    document.getElementById('scAuto').classList.toggle('active', !state.sharedScale);
+  }
+
+  renderMlpGrid();
+  render2DDetail();
+  renderAccStrip();
+  renderNeuronSparkline();
+}
+
+// Build top-representative quick-jump buttons
+const repRow = document.getElementById('repRow');
+if (HAS_MULTI_OP && Array.isArray(DATA.op_reps)) {
+  for (const rep of DATA.op_reps) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'rep-btn';
+    btn.dataset.neuron = String(rep.neuron);
+    btn.textContent = `${rep.label} (#${rep.neuron}, k=${rep.k})`;
+    btn.addEventListener('click', () => {
+      state.selectedNeuron = rep.neuron;
+      renderAll();
+    });
+    repRow.appendChild(btn);
+  }
+}
+for (const rep of DATA.top_reps) {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'rep-btn';
+  btn.dataset.neuron = String(rep.neuron);
+  btn.textContent = `k=${rep.k} (#${rep.neuron}, ${rep.count}n)`;
+  btn.addEventListener('click', () => {
+    state.selectedNeuron = rep.neuron;
+    renderAll();
+  });
+  repRow.appendChild(btn);
+}
+
+function neuronFromPointer(evt) {
+  const wrap = document.getElementById('mlpWrap');
+  const rect = wrap.getBoundingClientRect();
+  const pad = 6, gap = 2;
+  const cols = DATA.grid_cols, rows = DATA.grid_rows;
+  const cw = (rect.width - pad * 2 - gap * (cols - 1)) / cols;
+  const ch = (rect.height - pad * 2 - gap * (rows - 1)) / rows;
+  const c = Math.floor((evt.clientX - rect.left - pad) / (cw + gap));
+  const r = Math.floor((evt.clientY - rect.top - pad) / (ch + gap));
+  if (c < 0 || c >= cols || r < 0 || r >= rows) return -1;
+  const pos = r * cols + c;
+  if (pos < 0 || pos >= N) return -1;
+  return currentOrder()[pos];
+}
+
+const mlpWrap = document.getElementById('mlpWrap');
+mlpWrap.addEventListener('pointermove', e => {
+  const j = neuronFromPointer(e);
+  if (j !== state.hoverNeuron) {
+    state.hoverNeuron = j;
+    renderMlpGrid();
+  }
+});
+mlpWrap.addEventListener('pointerleave', () => {
+  if (state.hoverNeuron !== -1) {
+    state.hoverNeuron = -1;
+    renderMlpGrid();
+  }
+});
+mlpWrap.addEventListener('click', e => {
+  const j = neuronFromPointer(e);
+  if (j >= 0) {
+    state.selectedNeuron = j;
+    renderAll();
+  }
+});
+
+function evalOpRes(a, b, op) {
+  if (op === '+') return (a + b) % P;
+  if (op === '-') return (a - b + P) % P;
+  if (op === '*') return (a * b) % P;
+  return '?';
+}
+
+function handleMultiGridHover(wrap, e) {
+  const rect = wrap.getBoundingClientRect();
+  const col = Math.max(0, Math.min(P - 1, Math.floor(((e.clientX - rect.left) / rect.width) * P)));
+  const row = Math.max(0, Math.min(P - 1, Math.floor(((e.clientY - rect.top) / rect.height) * P)));
+  const aIdx = P - 1 - row;
+  const kFreq = DATA.final_dom_freq[state.selectedNeuron];
+  const phaseOrd = state.axisMode === 'phase' && kFreq > 0 ? getPhaseOrder(kFreq) : null;
+  const a = phaseOrd ? phaseOrd[aIdx] : aIdx;
+  const b = phaseOrd ? phaseOrd[col] : col;
+  const parts = OPS.map((op, oIdx) => {
+    const act = state.lastGrids[oIdx][a * P + b];
+    return `${a}${op}${b}=${evalOpRes(a, b, op)}: ${act.toFixed(2)}`;
+  });
+  document.getElementById('multiPixelReadout').textContent = parts.join('  |  ');
+}
+
+// Hover on single-op 2D (a, b) activation grid
+const grid2dWrap = document.getElementById('grid2dWrap');
+grid2dWrap.addEventListener('pointermove', e => {
+  const rect = grid2dWrap.getBoundingClientRect();
+  const col = Math.max(0, Math.min(P - 1, Math.floor(((e.clientX - rect.left) / rect.width) * P)));
+  const row = Math.max(0, Math.min(P - 1, Math.floor(((e.clientY - rect.top) / rect.height) * P)));
+  const aIdx = P - 1 - row;
+  const kFreq = DATA.final_dom_freq[state.selectedNeuron];
+  const phaseOrd = state.axisMode === 'phase' && kFreq > 0 ? getPhaseOrder(kFreq) : null;
+  const a = phaseOrd ? phaseOrd[aIdx] : aIdx;
+  const b = phaseOrd ? phaseOrd[col] : col;
+  const act = state.lastGrid[a * P + b];
+  const curOp = DATA.op || '+';
+  document.getElementById('pixelReadout').textContent = `${a}${curOp}${b}=${evalOpRes(a, b, curOp)} · act=${act.toFixed(2)}`;
+});
+
+function setPlaying(on) {
+  state.playing = on;
+  document.getElementById('btnPlay').textContent = on ? '⏸ Pause' : '▶ Play';
+  if (state.timer) { clearInterval(state.timer); state.timer = null; }
+  if (on) {
+    if (state.kfIdx >= keyframes.length - 1) state.kfIdx = 0;
+    state.timer = setInterval(() => {
+      state.kfIdx = (state.kfIdx + 1) % keyframes.length;
+      rngEp.value = String(state.kfIdx);
+      renderAll();
+    }, 340);
+  }
+}
+
+function nearestKf(targetEp) {
+  let best = 0, bestD = Infinity;
+  for (let i = 0; i < DATA.epochs.length; i++) {
+    const d = Math.abs(DATA.epochs[i] - targetEp);
+    if (d < bestD) { bestD = d; best = i; }
+  }
+  return best;
+}
+
+document.getElementById('btnPlay').addEventListener('click', () => setPlaying(!state.playing));
+rngEp.addEventListener('input', e => { setPlaying(false); state.kfIdx = Number(e.target.value); renderAll(); });
+document.getElementById('mPurity').addEventListener('click', () => { state.metric = 'purity'; renderAll(); });
+document.getElementById('mMean').addEventListener('click', () => { state.metric = 'mean'; renderAll(); });
+document.getElementById('mStd').addEventListener('click', () => { state.metric = 'std'; renderAll(); });
+document.getElementById('ordFreq').addEventListener('click', () => { state.orderMode = 'freq'; renderAll(); });
+document.getElementById('ordIdx').addEventListener('click', () => { state.orderMode = 'idx'; renderAll(); });
+document.getElementById('axRaw').addEventListener('click', () => { state.axisMode = 'raw'; renderAll(); });
+document.getElementById('axPhase').addEventListener('click', () => { state.axisMode = 'phase'; renderAll(); });
+document.getElementById('scShared').addEventListener('click', () => { state.sharedScale = true; renderAll(); });
+document.getElementById('scAuto').addEventListener('click', () => { state.sharedScale = false; renderAll(); });
+
+document.getElementById('jmpStart').addEventListener('click', () => { setPlaying(false); state.kfIdx = 0; rngEp.value = '0'; renderAll(); });
+document.getElementById('jmpMem').addEventListener('click', () => {
+  setPlaying(false);
+  state.kfIdx = DATA.mem_epoch != null ? nearestKf(DATA.mem_epoch) : Math.floor(keyframes.length / 3);
+  rngEp.value = String(state.kfIdx);
+  renderAll();
+});
+document.getElementById('jmpGrok').addEventListener('click', () => {
+  setPlaying(false);
+  state.kfIdx = DATA.grok_epoch != null ? nearestKf(DATA.grok_epoch) : Math.floor(keyframes.length * 2 / 3);
+  rngEp.value = String(state.kfIdx);
+  renderAll();
+});
+document.getElementById('jmpEnd').addEventListener('click', () => {
+  setPlaying(false);
+  state.kfIdx = keyframes.length - 1;
+  rngEp.value = String(state.kfIdx);
+  renderAll();
+});
+
+function jumpFromX(elem, padL, padR, evt) {
+  setPlaying(false);
+  const rect = elem.getBoundingClientRect();
+  const frac = Math.max(0, Math.min(1, (evt.clientX - rect.left - padL) / Math.max(1, rect.width - padL - padR)));
+  const targetEp = frac * DATA.epochs[DATA.epochs.length - 1];
+  state.kfIdx = nearestKf(targetEp);
+  rngEp.value = String(state.kfIdx);
+  renderAll();
+}
+document.getElementById('accWrap').addEventListener('click', e => jumpFromX(document.getElementById('accWrap'), 32, 12, e));
+document.getElementById('sparkWrap').addEventListener('click', e => jumpFromX(document.getElementById('sparkWrap'), 8, 8, e));
+window.addEventListener('resize', () => { renderMlpGrid(); renderAccStrip(); renderNeuronSparkline(); });
+
+renderAll();
+</script>
+</body>
+</html>

@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>__TITLE__</title>
+<style>
+__BASE_CSS__
+.scrubber {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 8px 10px;
+  border-radius: calc(var(--radius, 8px) - 2px);
+  background: var(--secondary, rgba(148, 163, 184, 0.08));
+  border: 1px solid var(--border, rgba(148, 163, 184, 0.18));
+}
+.scrubber input[type="range"] {
+  flex: 1 1 160px;
+  accent-color: var(--primary, #38bdf8);
+  cursor: pointer;
+}
+.ep-pill {
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, monospace);
+  font-size: 12px;
+  font-weight: 600;
+  min-width: 175px;
+  text-align: right;
+  color: var(--foreground, #f8fafc);
+}
+.col-header {
+  display: grid;
+  grid-template-columns: 118px repeat(4, 1fr);
+  gap: 6px;
+  margin-bottom: 6px;
+  padding: 0 8px;
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, monospace);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted-foreground, #94a3b8);
+  text-align: center;
+}
+.col-header .head-col-lbl {
+  text-align: left;
+  padding-left: 2px;
+}
+/* Clearly separated head rows with generous vertical margin between heads */
+.heads-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+.sbs-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+@media (max-width: 620px) {
+  .sbs-grid { grid-template-columns: 1fr; }
+}
+.sbs-col {
+  padding: 8px 9px;
+  border-radius: calc(var(--radius, 8px) - 1px);
+  border: 1px solid var(--border, rgba(148, 163, 184, 0.22));
+  background: var(--code-background, rgba(2, 6, 23, 0.35));
+}
+.sbs-col-title {
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, monospace);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--foreground, #f8fafc);
+  margin-bottom: 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.col-header.compact {
+  grid-template-columns: 76px repeat(4, 1fr);
+  gap: 4px;
+  padding: 0 5px;
+  font-size: 10.5px;
+  margin-bottom: 5px;
+}
+.heads-stack.compact {
+  gap: 8px;
+}
+.head-card.compact {
+  grid-template-columns: 76px repeat(4, 1fr);
+  gap: 4px;
+  padding: 5px 6px;
+}
+.head-card.compact .head-name { font-size: 11.5px; }
+.head-card.compact .head-freq { font-size: 9.5px; }
+.head-card.compact .heat-cell { height: 40px; }
+.head-card.compact .heat-val { font-size: 11.5px; }
+.head-card.compact .heat-std { font-size: 9px; }
+.traj-op-label {
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, monospace);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted-foreground, #94a3b8);
+  margin: 8px 0 5px;
+}
+.traj-op-label:first-child { margin-top: 0; }
+.head-card {
+  display: grid;
+  grid-template-columns: 118px repeat(4, 1fr);
+  gap: 6px;
+  align-items: center;
+  padding: 7px 8px;
+  border-radius: calc(var(--radius, 8px) - 1px);
+  border: 1px solid var(--border, rgba(148, 163, 184, 0.24));
+  background: var(--code-background, rgba(2, 6, 23, 0.45));
+}
+.head-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-left: 2px;
+}
+.head-name {
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, monospace);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--foreground, #f8fafc);
+}
+.head-freq {
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, monospace);
+  font-size: 10.5px;
+  color: var(--muted-foreground, #94a3b8);
+}
+.heat-cell {
+  height: 44px;
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, monospace);
+  border: 1px solid rgba(15, 23, 42, 0.35);
+  transition: background-color 0.08s linear;
+}
+.heat-val {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+.heat-std {
+  font-size: 10px;
+  opacity: 0.85;
+  line-height: 1.1;
+}
+/* Full 4x4 causal view: 2x2 grid of well-separated head cards */
+.causal-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+@media (max-width: 560px) {
+  .causal-grid { grid-template-columns: 1fr; }
+}
+.causal-card {
+  padding: 10px 12px;
+  border-radius: calc(var(--radius, 8px) - 1px);
+  border: 1px solid var(--border, rgba(148, 163, 184, 0.24));
+  background: var(--code-background, rgba(2, 6, 23, 0.45));
+}
+.causal-hdr {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 6px;
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, monospace);
+}
+.causal-mat {
+  display: grid;
+  grid-template-columns: 28px repeat(4, 1fr);
+  gap: 4px;
+  align-items: center;
+}
+.causal-lbl {
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, monospace);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted-foreground, #94a3b8);
+  text-align: center;
+}
+.causal-cell {
+  height: 28px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, monospace);
+  font-size: 11px;
+  font-weight: 600;
+}
+.causal-masked {
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(148, 163, 184, 0.05),
+    rgba(148, 163, 184, 0.05) 4px,
+    rgba(148, 163, 184, 0.12) 4px,
+    rgba(148, 163, 184, 0.12) 8px
+  );
+  color: rgba(148, 163, 184, 0.35);
+}
+.colorbar-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, monospace);
+  font-size: 10.5px;
+  color: var(--muted-foreground, #94a3b8);
+}
+.colorbar-bar {
+  flex: 1;
+  height: 8px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #0b1120 0%, #3b0f70 25%, #8c2981 48%, #de4968 70%, #fe9f6d 88%, #fcfdbf 100%);
+  border: 1px solid var(--border, rgba(148, 163, 184, 0.2));
+}
+.acc-wrap {
+  margin-top: 10px;
+  height: 76px;
+  border-radius: calc(var(--radius, 8px) - 2px);
+  border: 1px solid var(--border, rgba(148, 163, 184, 0.18));
+  background: var(--code-background, rgba(2, 6, 23, 0.45));
+  overflow: hidden;
+  cursor: pointer;
+}
+.acc-wrap canvas {
+  display: block;
+  width: 100%;
+  height: 76px;
+}
+.traj-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.traj-title {
+  font-size: 12px;
+  font-weight: 600;
+}
+.traj-legend {
+  display: inline-flex;
+  gap: 10px;
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, monospace);
+  font-size: 11px;
+  color: var(--muted-foreground, #94a3b8);
+}
+.traj-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.dot-sw {
+  width: 9px;
+  height: 3px;
+  border-radius: 2px;
+}
+.traj-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+@media (max-width: 600px) {
+  .traj-grid { grid-template-columns: repeat(2, 1fr); }
+}
+.traj-card {
+  padding: 8px;
+  border-radius: calc(var(--radius, 8px) - 2px);
+  border: 1px solid var(--border, rgba(148, 163, 184, 0.18));
+  background: var(--code-background, rgba(2, 6, 23, 0.4));
+}
+.traj-card-lbl {
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, monospace);
+  font-size: 11px;
+  font-weight: 600;
+  margin-bottom: 4px;
+  display: flex;
+  justify-content: space-between;
+}
+.traj-card canvas {
+  display: block;
+  width: 100%;
+  height: 92px;
+  cursor: pointer;
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="panel">
+    <div class="toolbar">
+      <div class="seg" role="tablist">
+        <button id="tabEq" class="active" type="button">Query '=' → [a, op, b, =]</button>
+        <button id="tabCausal" type="button">Full 4×4 Causal Matrices</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+        <label style="font-size:12px;color:var(--muted-foreground,#94a3b8);display:inline-flex;align-items:center;gap:5px;">
+          Input:
+          <select id="selSource"></select>
+        </label>
+      </div>
+    </div>
+
+    <div class="scrubber">
+      <button class="btn" id="btnPlay" type="button">▶ Play</button>
+      <input type="range" id="rngEpoch" min="0" max="0" value="0" />
+      <button class="btn" id="jmpStart" type="button">Ep 0</button>
+      <button class="btn" id="jmpMem" type="button">Mem</button>
+      <button class="btn" id="jmpGrok" type="button">Grok</button>
+      <button class="btn" id="jmpEnd" type="button">Final</button>
+      <div class="ep-pill" id="epReadout">ep 0</div>
+    </div>
+
+    <div id="eqView">
+      <div class="col-header" id="colHeader"></div>
+      <div class="heads-stack" id="headsStack"></div>
+    </div>
+
+    <div id="causalView" style="display:none;">
+      <div class="causal-grid" id="causalGrid"></div>
+    </div>
+
+    <div class="colorbar-row">
+      <span>0.00</span>
+      <div class="colorbar-bar"></div>
+      <span>1.00 attention weight</span>
+    </div>
+
+    <div class="acc-wrap" id="accWrap" title="Click to jump to an epoch">
+      <canvas id="accCv"></canvas>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="traj-header">
+      <span class="traj-title">Per-Head Token Attention Over Epochs (Query '=' → Source Token)</span>
+      <div class="traj-legend" id="trajLegend"></div>
+    </div>
+    <div class="traj-grid" id="trajGrid"></div>
+  </div>
+</div>
+
+<script>
+if (!getComputedStyle(document.documentElement).getPropertyValue('--background').trim()) {
+  document.body.classList.add('standalone-fallback');
+}
+
+const DATA = __DATA_JSON__;
+const TOK_COLORS = ['#38bdf8', '#f43f5e', '#22c55e', '#f59e0b'];
+
+// Inferno-inspired perceptual colormap stops (0..1)
+const CMAP = [
+  [0.00, [11, 17, 32]],
+  [0.22, [59, 15, 112]],
+  [0.45, [140, 41, 129]],
+  [0.68, [222, 73, 104]],
+  [0.86, [254, 159, 109]],
+  [1.00, [252, 253, 191]],
+];
+
+function infernoColor(v) {
+  const x = Math.max(0, Math.min(1, v));
+  for (let i = 0; i < CMAP.length - 1; i++) {
+    const [t0, c0] = CMAP[i];
+    const [t1, c1] = CMAP[i + 1];
+    if (x >= t0 && x <= t1) {
+      const f = (x - t0) / Math.max(1e-6, t1 - t0);
+      const r = Math.round(c0[0] + f * (c1[0] - c0[0]));
+      const g = Math.round(c0[1] + f * (c1[1] - c0[1]));
+      const b = Math.round(c0[2] + f * (c1[2] - c0[2]));
+      return { bg: `rgb(${r},${g},${b})`, fg: x > 0.62 ? '#0b1120' : '#f8fafc' };
+    }
+  }
+  return { bg: 'rgb(252,253,191)', fg: '#0b1120' };
+}
+
+const HAS_MULTI_OP = Array.isArray(DATA.op_labels) && DATA.op_labels.length > 1 && Array.isArray(DATA.op_mean_pattern);
+
+const state = {
+  view: 'eq',       // 'eq' | 'causal'
+  source: HAS_MULTI_OP ? 'sbs' : 'mean',   // 'sbs' | 'mean' | 'ex:0' ..
+  snapIdx: DATA.epochs.length - 1,
+  playing: false,
+  timer: null,
+};
+
+// Populate source selector
+const selSource = document.getElementById('selSource');
+if (HAS_MULTI_OP) {
+  selSource.add(new Option(`Val Mean Side-by-Side (${DATA.op_labels.join(' vs ')})`, 'sbs'));
+  selSource.add(new Option('Val Mean (All Ops Combined)', 'mean'));
+} else {
+  selSource.add(new Option('Val Mean (± std across 512)', 'mean'));
+}
+DATA.example_labels.forEach((lbl, idx) => {
+  selSource.add(new Option(`Prompt: ${lbl}`, `ex:${idx}`));
+});
+selSource.value = state.source;
+
+const rngEpoch = document.getElementById('rngEpoch');
+rngEpoch.max = String(DATA.epochs.length - 1);
+rngEpoch.value = String(state.snapIdx);
+
+// Column header for '=' query heatmap (used in single-panel modes)
+const colHeader = document.getElementById('colHeader');
+colHeader.innerHTML =
+  '<div class="head-col-lbl">Head / Freq</div>' +
+  DATA.pos_labels.map((lbl, i) => `<div>pos ${i}: "${lbl}"</div>`).join('');
+
+// Trajectory legend + cards
+const trajLegend = document.getElementById('trajLegend');
+trajLegend.innerHTML = DATA.pos_labels
+  .map((lbl, i) => `<span><i class="dot-sw" style="background:${TOK_COLORS[i % TOK_COLORS.length]}"></i>${lbl}</span>`)
+  .join('');
+
+const trajGrid = document.getElementById('trajGrid');
+const trajCanvases = []; // array of { cv, head, opIdx (null for single/combined) }
+
+function rebuildTrajCards() {
+  trajGrid.innerHTML = '';
+  trajCanvases.length = 0;
+  const isSbs = HAS_MULTI_OP && state.source === 'sbs';
+  if (isSbs) {
+    trajGrid.style.display = 'block';
+    DATA.op_labels.forEach((op, oIdx) => {
+      const lbl = document.createElement('div');
+      lbl.className = 'traj-op-label';
+      lbl.textContent = `op = '${op}'  (Val Mean from '=' → [a, ${op}, b, =])`;
+      trajGrid.appendChild(lbl);
+      const row = document.createElement('div');
+      row.className = 'traj-grid';
+      for (let h = 0; h < DATA.n_heads; h++) {
+        const card = document.createElement('div');
+        card.className = 'traj-card';
+        const finalK = DATA.head_top_freq[DATA.epochs.length - 1][h];
+        card.innerHTML = `
+          <div class="traj-card-lbl">
+            <span>Head ${h} (${op})</span>
+            <span class="muted">k=${finalK[0]} (${finalK[1]}%)</span>
+          </div>
+          <canvas data-head="${h}"></canvas>
+        `;
+        const cv = card.querySelector('canvas');
+        cv.addEventListener('click', e => jumpFromCanvasX(cv, e));
+        trajCanvases.push({ cv, head: h, opIdx: oIdx });
+        row.appendChild(card);
+      }
+      trajGrid.appendChild(row);
+    });
+  } else {
+    trajGrid.style.display = 'grid';
+    for (let h = 0; h < DATA.n_heads; h++) {
+      const card = document.createElement('div');
+      card.className = 'traj-card';
+      const finalK = DATA.head_top_freq[DATA.epochs.length - 1][h];
+      card.innerHTML = `
+        <div class="traj-card-lbl">
+          <span>Head ${h}</span>
+          <span class="muted">k=${finalK[0]} (${finalK[1]}%)</span>
+        </div>
+        <canvas data-head="${h}"></canvas>
+      `;
+      const cv = card.querySelector('canvas');
+      cv.addEventListener('click', e => jumpFromCanvasX(cv, e));
+      trajCanvases.push({ cv, head: h, opIdx: null });
+      trajGrid.appendChild(card);
+    }
+  }
+}
+rebuildTrajCards();
+
+function nearestSnapIdx(targetEpoch) {
+  let best = 0;
+  let bestDiff = Infinity;
+  for (let i = 0; i < DATA.epochs.length; i++) {
+    const d = Math.abs(DATA.epochs[i] - targetEpoch);
+    if (d < bestDiff) { bestDiff = d; best = i; }
+  }
+  return best;
+}
+
+function getCurrentMatrices() {
+  const s = state.snapIdx;
+  if (state.source === 'mean') {
+    return { mat: DATA.mean_pattern[s], std: DATA.std_pattern[s] };
+  }
+  const exIdx = Number(state.source.split(':')[1]);
+  return { mat: DATA.example_patterns[s][exIdx], std: null };
+}
+
+function buildHeadRowsHtml(mat, std, freqs, compact) {
+  let html = '';
+  const cls = compact ? 'head-card compact' : 'head-card';
+  for (let h = 0; h < DATA.n_heads; h++) {
+    const row = mat[h][DATA.seq_len - 1];
+    const srow = std ? std[h][DATA.seq_len - 1] : null;
+    const [fk, fpct] = freqs[h];
+    html += `<div class="${cls}">`;
+    html += `
+      <div class="head-meta">
+        <span class="head-name">Head ${h}</span>
+        <span class="head-freq">${compact ? `k=${fk} (${fpct.toFixed(0)}%)` : `score k=${fk} (${fpct.toFixed(0)}%)`}</span>
+      </div>
+    `;
+    for (let t = 0; t < DATA.seq_len; t++) {
+      const val = row[t];
+      const { bg, fg } = infernoColor(val);
+      const sdStr = (srow && srow[t] >= 0.01) ? `<span class="heat-std">±${srow[t].toFixed(2)}</span>` : '';
+      html += `
+        <div class="heat-cell" style="background:${bg};color:${fg}">
+          <span class="heat-val">${val.toFixed(2)}</span>
+          ${sdStr}
+        </div>
+      `;
+    }
+    html += `</div>`;
+  }
+  return html;
+}
+
+function renderEqView() {
+  const freqs = DATA.head_top_freq[state.snapIdx];
+  const stack = document.getElementById('headsStack');
+  if (HAS_MULTI_OP && state.source === 'sbs') {
+    colHeader.style.display = 'none';
+    const s = state.snapIdx;
+    let html = '<div class="sbs-grid">';
+    DATA.op_labels.forEach((op, oIdx) => {
+      const opPos = ['a', op, 'b', '='];
+      html += `<div class="sbs-col">`;
+      html += `<div class="sbs-col-title"><span>Val Mean — op = '${op}'</span><span class="muted">query '='</span></div>`;
+      html += `<div class="col-header compact"><div class="head-col-lbl">Head</div>${opPos.map(l => `<div>"${l}"</div>`).join('')}</div>`;
+      html += `<div class="heads-stack compact">${buildHeadRowsHtml(DATA.op_mean_pattern[s][oIdx], DATA.op_std_pattern[s][oIdx], freqs, true)}</div>`;
+      html += `</div>`;
+    });
+    html += '</div>';
+    stack.innerHTML = html;
+    return;
+  }
+
+  colHeader.style.display = 'grid';
+  const { mat, std } = getCurrentMatrices();
+  stack.innerHTML = buildHeadRowsHtml(mat, std, freqs, false);
+}
+
+function buildCausalCardHtml(h, mat, labels, freqs, opTag) {
+  const [fk, fpct] = freqs[h];
+  let html = `<div class="causal-card">`;
+  html += `
+    <div class="causal-hdr">
+      <span class="head-name">Head ${h}${opTag}</span>
+      <span class="head-freq">score k=${fk} (${fpct.toFixed(0)}%)</span>
+    </div>
+    <div class="causal-mat">
+      <div class="causal-lbl">q\\k</div>
+      ${labels.map(l => `<div class="causal-lbl">${l}</div>`).join('')}
+  `;
+  for (let q = 0; q < DATA.seq_len; q++) {
+    html += `<div class="causal-lbl">${labels[q]}</div>`;
+    for (let k = 0; k < DATA.seq_len; k++) {
+      if (k > q) {
+        html += `<div class="causal-cell causal-masked">·</div>`;
+      } else {
+        const val = mat[h][q][k];
+        const { bg, fg } = infernoColor(val);
+        html += `<div class="causal-cell" style="background:${bg};color:${fg}">${val.toFixed(2)}</div>`;
+      }
+    }
+  }
+  html += `</div></div>`;
+  return html;
+}
+
+function renderCausalView() {
+  const freqs = DATA.head_top_freq[state.snapIdx];
+  const grid = document.getElementById('causalGrid');
+  if (HAS_MULTI_OP && state.source === 'sbs') {
+    const s = state.snapIdx;
+    let html = '';
+    for (let h = 0; h < DATA.n_heads; h++) {
+      DATA.op_labels.forEach((op, oIdx) => {
+        html += buildCausalCardHtml(
+          h,
+          DATA.op_mean_pattern[s][oIdx],
+          ['a', op, 'b', '='],
+          freqs,
+          ` · op='${op}'`
+        );
+      });
+    }
+    grid.innerHTML = html;
+    return;
+  }
+
+  const { mat } = getCurrentMatrices();
+  let html = '';
+  for (let h = 0; h < DATA.n_heads; h++) {
+    html += buildCausalCardHtml(h, mat, DATA.pos_labels, freqs, '');
+  }
+  grid.innerHTML = html;
+}
+
+function renderAccChart() {
+  const cv = document.getElementById('accCv');
+  const wrap = document.getElementById('accWrap');
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = wrap.clientWidth || 680;
+  const h = 76;
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+    cv.width = Math.round(w * dpr);
+    cv.height = Math.round(h * dpr);
+  }
+  const ctx = cv.getContext('2d');
+  ctx.save();
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, w, h);
+
+  const padL = 34, padR = 12, padT = 10, padB = 18;
+  const pw = w - padL - padR;
+  const ph = h - padT - padB;
+  const maxEp = Math.max(1, DATA.epochs[DATA.epochs.length - 1]);
+  const xOf = ep => padL + (ep / maxEp) * pw;
+  const yOf = pct => padT + (1 - pct / 100) * ph;
+
+  // Grid lines
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+  ctx.lineWidth = 1;
+  for (const pct of [0, 50, 100]) {
+    const y = yOf(pct);
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+  }
+
+  // Milestone lines
+  if (DATA.mem_epoch != null) {
+    ctx.save();
+    ctx.setLineDash([3, 3]);
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+    const xm = xOf(DATA.mem_epoch);
+    ctx.beginPath(); ctx.moveTo(xm, padT); ctx.lineTo(xm, h - padB); ctx.stroke();
+    ctx.restore();
+  }
+  if (DATA.grok_epoch != null) {
+    ctx.save();
+    ctx.setLineDash([3, 3]);
+    ctx.strokeStyle = 'rgba(34, 197, 94, 0.55)';
+    const xg = xOf(DATA.grok_epoch);
+    ctx.beginPath(); ctx.moveTo(xg, padT); ctx.lineTo(xg, h - padB); ctx.stroke();
+    ctx.restore();
+  }
+
+  function plotLine(vals, color) {
+    ctx.beginPath();
+    for (let i = 0; i < DATA.epochs.length; i++) {
+      const x = xOf(DATA.epochs[i]);
+      const y = yOf(vals[i]);
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+  }
+  plotLine(DATA.train_acc, '#38bdf8');
+  plotLine(DATA.val_acc, '#f97316');
+
+  // Current epoch cursor
+  const xc = xOf(DATA.epochs[state.snapIdx]);
+  ctx.strokeStyle = '#22c55e';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(xc, padT - 2); ctx.lineTo(xc, h - padB + 2); ctx.stroke();
+
+  ctx.font = '10px ui-monospace, SFMono-Regular, monospace';
+  ctx.fillStyle = '#94a3b8';
+  ctx.fillText('100%', 3, padT + 4);
+  ctx.fillText('0%', 12, h - padB + 3);
+  ctx.fillStyle = '#38bdf8';
+  ctx.fillText('Train', w - 92, padT + 10);
+  ctx.fillStyle = '#f97316';
+  ctx.fillText('Val', w - 42, padT + 10);
+
+  ctx.restore();
+}
+
+function renderTrajectories() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const maxEp = Math.max(1, DATA.epochs[DATA.epochs.length - 1]);
+  const isMean = state.source === 'mean';
+  const isSbs = HAS_MULTI_OP && state.source === 'sbs';
+  const exIdx = (!isMean && !isSbs) ? Number(state.source.split(':')[1]) : 0;
+
+  for (const item of trajCanvases) {
+    const { cv, head: h, opIdx } = item;
+    const w = cv.clientWidth || 145;
+    const ch = 92;
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(ch * dpr)) {
+      cv.width = Math.round(w * dpr);
+      cv.height = Math.round(ch * dpr);
+    }
+    const ctx = cv.getContext('2d');
+    ctx.save();
+    ctx.scale(dpr, dpr);
+    ctx.clearRect(0, 0, w, ch);
+
+    const padL = 6, padR = 6, padT = 6, padB = 8;
+    const pw = w - padL - padR;
+    const ph = ch - padT - padB;
+    const xOf = ep => padL + (ep / maxEp) * pw;
+    const yOf = v => padT + (1 - v) * ph;
+
+    // 0.5 midline
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(padL, yOf(0.5)); ctx.lineTo(w - padR, yOf(0.5)); ctx.stroke();
+
+    for (let t = 0; t < DATA.seq_len; t++) {
+      ctx.beginPath();
+      for (let s = 0; s < DATA.epochs.length; s++) {
+        const val = opIdx !== null
+          ? DATA.op_mean_pattern[s][opIdx][h][DATA.seq_len - 1][t]
+          : isMean
+            ? DATA.mean_pattern[s][h][DATA.seq_len - 1][t]
+            : DATA.example_patterns[s][exIdx][h][DATA.seq_len - 1][t];
+        const x = xOf(DATA.epochs[s]);
+        const y = yOf(val);
+        if (s === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = TOK_COLORS[t % TOK_COLORS.length];
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+    }
+
+    const xc = xOf(DATA.epochs[state.snapIdx]);
+    ctx.strokeStyle = '#22c55e';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(xc, padT); ctx.lineTo(xc, ch - padB); ctx.stroke();
+
+    ctx.restore();
+  }
+}
+
+function jumpFromCanvasX(cv, evt) {
+  const rect = cv.getBoundingClientRect();
+  const frac = Math.max(0, Math.min(1, (evt.clientX - rect.left) / Math.max(1, rect.width)));
+  state.snapIdx = Math.round(frac * (DATA.epochs.length - 1));
+  rngEpoch.value = String(state.snapIdx);
+  renderAll();
+}
+
+function renderAll() {
+  const ep = DATA.epochs[state.snapIdx];
+  const tr = DATA.train_acc[state.snapIdx];
+  const va = DATA.val_acc[state.snapIdx];
+  document.getElementById('epReadout').textContent = `ep ${ep} · tr ${tr.toFixed(0)}% · va ${va.toFixed(0)}%`;
+
+  document.getElementById('tabEq').classList.toggle('active', state.view === 'eq');
+  document.getElementById('tabCausal').classList.toggle('active', state.view === 'causal');
+  document.getElementById('eqView').style.display = state.view === 'eq' ? 'block' : 'none';
+  document.getElementById('causalView').style.display = state.view === 'causal' ? 'block' : 'none';
+
+  if (state.view === 'eq') renderEqView();
+  else renderCausalView();
+  renderAccChart();
+  renderTrajectories();
+}
+
+function setPlaying(on) {
+  state.playing = on;
+  document.getElementById('btnPlay').textContent = on ? '⏸ Pause' : '▶ Play';
+  if (state.timer) { clearInterval(state.timer); state.timer = null; }
+  if (on) {
+    if (state.snapIdx >= DATA.epochs.length - 1) state.snapIdx = 0;
+    state.timer = setInterval(() => {
+      state.snapIdx = (state.snapIdx + 1) % DATA.epochs.length;
+      rngEpoch.value = String(state.snapIdx);
+      renderAll();
+    }, 95);
+  }
+}
+
+document.getElementById('btnPlay').addEventListener('click', () => setPlaying(!state.playing));
+rngEpoch.addEventListener('input', e => {
+  setPlaying(false);
+  state.snapIdx = Number(e.target.value);
+  renderAll();
+});
+document.getElementById('tabEq').addEventListener('click', () => { state.view = 'eq'; renderAll(); });
+document.getElementById('tabCausal').addEventListener('click', () => { state.view = 'causal'; renderAll(); });
+selSource.addEventListener('change', e => { state.source = e.target.value; rebuildTrajCards(); renderAll(); });
+
+document.getElementById('jmpStart').addEventListener('click', () => { setPlaying(false); state.snapIdx = 0; rngEpoch.value = '0'; renderAll(); });
+document.getElementById('jmpMem').addEventListener('click', () => {
+  setPlaying(false);
+  state.snapIdx = DATA.mem_epoch != null ? nearestSnapIdx(DATA.mem_epoch) : Math.floor(DATA.epochs.length / 4);
+  rngEpoch.value = String(state.snapIdx);
+  renderAll();
+});
+document.getElementById('jmpGrok').addEventListener('click', () => {
+  setPlaying(false);
+  state.snapIdx = DATA.grok_epoch != null ? nearestSnapIdx(DATA.grok_epoch) : Math.floor(DATA.epochs.length / 2);
+  rngEpoch.value = String(state.snapIdx);
+  renderAll();
+});
+document.getElementById('jmpEnd').addEventListener('click', () => {
+  setPlaying(false);
+  state.snapIdx = DATA.epochs.length - 1;
+  rngEpoch.value = String(state.snapIdx);
+  renderAll();
+});
+document.getElementById('accWrap').addEventListener('click', e => {
+  setPlaying(false);
+  const cv = document.getElementById('accCv');
+  const rect = cv.getBoundingClientRect();
+  const padL = 34, padR = 12;
+  const frac = Math.max(0, Math.min(1, (e.clientX - rect.left - padL) / Math.max(1, rect.width - padL - padR)));
+  state.snapIdx = Math.round(frac * (DATA.epochs.length - 1));
+  rngEpoch.value = String(state.snapIdx);
+  renderAll();
+});
+window.addEventListener('resize', () => { renderAccChart(); renderTrajectories(); });
+
+renderAll();
+</script>
+</body>
+</html>

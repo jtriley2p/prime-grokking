@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>__TITLE__</title>
+<style>
+__BASE_CSS__
+.stage-grid {
+  display: grid;
+  grid-template-columns: 1fr 220px;
+  gap: 14px;
+  align-items: start;
+}
+@media (max-width: 620px) {
+  .stage-grid { grid-template-columns: 1fr; }
+}
+.canvas-box {
+  position: relative;
+  width: 100%;
+  height: 360px;
+  border-radius: calc(var(--radius, 8px) - 2px);
+  border: 1px solid var(--border, rgba(148, 163, 184, 0.18));
+  overflow: hidden;
+  background: var(--code-background, rgba(2, 6, 23, 0.55));
+  cursor: grab;
+  touch-action: none;
+}
+.canvas-box:active { cursor: grabbing; }
+canvas {
+  display: block;
+  width: 100%;
+  height: 360px;
+}
+.hint {
+  position: absolute;
+  bottom: 8px;
+  left: 10px;
+  font-size: 11px;
+  color: var(--muted-foreground, #94a3b8);
+  pointer-events: none;
+}
+.stats {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.legend-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--muted-foreground, #94a3b8);
+}
+.leg-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.swatch {
+  width: 12px;
+  height: 3px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+.matrix-title {
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.matrix-sub {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--muted-foreground, #94a3b8);
+}
+table.mat {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, monospace);
+  font-size: 11.5px;
+}
+table.mat th, table.mat td {
+  padding: 6px;
+  text-align: center;
+  border: 1px solid var(--border, rgba(148, 163, 184, 0.18));
+}
+table.mat th {
+  color: var(--muted-foreground, #94a3b8);
+  font-weight: 600;
+  background: var(--secondary, rgba(148, 163, 184, 0.08));
+}
+table.mat td.cell-pair {
+  cursor: pointer;
+  transition: outline 0.12s, filter 0.12s;
+}
+table.mat td.cell-pair:hover { filter: brightness(1.18); }
+table.mat td.cell-active {
+  outline: 2px solid var(--primary, #38bdf8);
+  outline-offset: -2px;
+  font-weight: 700;
+}
+table.mat td.cell-diag {
+  color: var(--muted-foreground, #94a3b8);
+  font-size: 10.5px;
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="panel">
+    <div class="toolbar">
+      <div class="seg" role="tablist">
+        <button id="tabIso" class="active" type="button">Isometric 3D Slice (k₁ plane + k₂ axis)</button>
+        <button id="tabPca" type="button">Top-3 PCA (Unsupervised)</button>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="btn" id="camIso" type="button">3D Tilt</button>
+        <button class="btn" id="camTop" type="button">Top-Down</button>
+        <button class="btn" id="camSide" type="button">Side-On</button>
+      </div>
+    </div>
+
+    <div class="controls-row" id="isoControls">
+      <label>Horizontal ring k₁:
+        <select id="selK1"></select>
+      </label>
+      <label>Vertical axis k₂:
+        <select id="selK2"></select>
+      </label>
+      <label style="cursor:pointer;color:var(--foreground,#e2e8f0);">
+        <input type="checkbox" id="chkExag" checked />
+        Exaggerate tilt from 90° (10×) on v₁ arrow
+      </label>
+      <label style="cursor:pointer;">
+        <input type="checkbox" id="chkLine" checked />
+        Connect k₁ ring order
+      </label>
+    </div>
+
+    <div class="stage-grid">
+      <div class="canvas-box" id="canvasBox">
+        <canvas id="cv"></canvas>
+        <div class="hint" id="hintText">Drag to rotate 3D · Colored by k₁ phase</div>
+      </div>
+
+      <div class="stats">
+        <div class="stat-card">
+          <div class="stat-label" id="s1Label">Principal Angles</div>
+          <div class="stat-val" id="s1Val">—</div>
+          <div class="stat-sub" id="s1Sub">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label" id="s2Label">Tilt Away From 90°</div>
+          <div class="stat-val" id="s2Val">—</div>
+          <div class="stat-sub" id="s2Sub">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">3D Guide</div>
+          <div class="legend-list" id="legendList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="matrix-title">
+      <span id="matTitle">Pairwise Principal Angles θ₁ / θ₂ (Diagonal = within-plane cos↔sin angle)</span>
+      <span class="matrix-sub">Click any off-diagonal cell to inspect that pair in 3D</span>
+    </div>
+    <table class="mat" id="matTable"></table>
+  </div>
+</div>
+
+<script>
+// Apply standalone page padding only when opened directly in a browser (not embedded in a themed iframe)
+if (!getComputedStyle(document.documentElement).getPropertyValue('--background').trim()) {
+  document.body.classList.add('standalone-fallback');
+}
+
+const DATA = __DATA_JSON__;
+
+const state = {
+  mode: 'iso',
+  k1: DATA.freqs[0].k,
+  k2: DATA.freqs.length > 1 ? DATA.freqs[1].k : DATA.freqs[0].k,
+  exag: true,
+  showLine: true,
+  yaw: 0.62,
+  pitch: 0.42,
+  dragging: false,
+  lastX: 0,
+  lastY: 0,
+};
+
+const freqMap = Object.fromEntries(DATA.freqs.map(f => [f.k, f]));
+const topK = DATA.freqs[0].k;
+
+document.getElementById('matTitle').textContent =
+  `Pairwise Principal Angles θ₁ / θ₂ in ℝ^${DATA.d_model} (Diagonal = within-plane cos↔sin angle)`;
+
+const selK1 = document.getElementById('selK1');
+const selK2 = document.getElementById('selK2');
+for (const f of DATA.freqs) {
+  selK1.add(new Option(`k=${f.k} (${f.energy_pct}%)`, f.k));
+  selK2.add(new Option(`k=${f.k} (${f.energy_pct}%)`, f.k));
+}
+selK1.value = String(state.k1);
+selK2.value = String(state.k2);
+
+function hslPhase(t) {
+  return `hsl(${Math.round(t * 360)}, 85%, 60%)`;
+}
+
+function getCssVar(name, fallback) {
+  const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  return v || fallback;
+}
+
+function buildMatrix() {
+  const tbl = document.getElementById('matTable');
+  const ks = DATA.freqs.map(f => f.k);
+  let html = '<thead><tr><th>k₁ \\ k₂</th>';
+  for (const k of ks) html += `<th>k=${k}</th>`;
+  html += '</tr></thead><tbody>';
+  for (const r of ks) {
+    html += `<tr><th>k=${r}</th>`;
+    for (const c of ks) {
+      if (r === c) {
+        const fm = freqMap[r];
+        const warn = fm.cs_angle < 60 ? 'color:var(--warning,#f59e0b);font-weight:600;' : '';
+        html += `<td class="cell-diag" style="${warn}" title="Within-plane angle between cos and sin vectors">${fm.cs_angle.toFixed(1)}°<br><span style="opacity:.7">cos↔sin</span></td>`;
+      } else {
+        const p = DATA.pairs[`${r}_${c}`];
+        const dev = 90 - p.theta1;
+        const intensity = Math.min(1, dev / 6.0);
+        const bg = `rgba(249, 115, 22, ${(0.06 + 0.30 * intensity).toFixed(2)})`;
+        const active = (state.mode === 'iso' && state.k1 === r && state.k2 === c) ? 'cell-active' : '';
+        html += `<td class="cell-pair ${active}" data-k1="${r}" data-k2="${c}" style="background:${bg}">${p.theta1.toFixed(1)}° / ${p.theta2.toFixed(1)}°</td>`;
+      }
+    }
+    html += '</tr>';
+  }
+  html += '</tbody>';
+  tbl.innerHTML = html;
+
+  tbl.querySelectorAll('td.cell-pair').forEach(td => {
+    td.addEventListener('click', () => {
+      state.mode = 'iso';
+      state.k1 = Number(td.dataset.k1);
+      state.k2 = Number(td.dataset.k2);
+      selK1.value = String(state.k1);
+      selK2.value = String(state.k2);
+      syncUI();
+      render();
+    });
+  });
+}
+
+function syncUI() {
+  document.getElementById('tabIso').classList.toggle('active', state.mode === 'iso');
+  document.getElementById('tabPca').classList.toggle('active', state.mode === 'pca');
+  document.getElementById('isoControls').style.display = state.mode === 'iso' ? 'flex' : 'none';
+
+  const s1L = document.getElementById('s1Label');
+  const s1V = document.getElementById('s1Val');
+  const s1S = document.getElementById('s1Sub');
+  const s2L = document.getElementById('s2Label');
+  const s2V = document.getElementById('s2Val');
+  const s2S = document.getElementById('s2Sub');
+  const leg = document.getElementById('legendList');
+
+  if (state.mode === 'iso') {
+    const p = DATA.pairs[`${state.k1}_${state.k2}`];
+    const dev1 = (90 - p.theta1).toFixed(2);
+    const dev2 = (90 - p.theta2).toFixed(2);
+    s1L.textContent = `Principal Angles (k=${state.k1}, k=${state.k2})`;
+    s1V.textContent = `${p.theta1.toFixed(2)}° , ${p.theta2.toFixed(2)}°`;
+    s1S.textContent = `Exact cos(θ) = ${p.cos1.toFixed(3)}, ${p.cos2.toFixed(3)} in ℝ^${DATA.d_model}`;
+
+    s2L.textContent = 'Tilt Away From 90°';
+    s2V.textContent = `${dev1}° (max)`;
+    s2S.textContent = `2nd angle is ${dev2}° from 90° · 100% angle-preserving 3D slice`;
+
+    leg.innerHTML = `
+      <div class="leg-item"><span class="swatch" style="background:#38bdf8"></span>Horizontal disk: k=${state.k1} ring plane</div>
+      <div class="leg-item"><span class="swatch" style="background:#94a3b8;height:2px"></span>Exact 90° orthogonal normal (z)</div>
+      <div class="leg-item"><span class="swatch" style="background:#f97316"></span>k=${state.k2} principal axis v₁ (${state.exag ? 'tilt ×10' : 'true angle'})</div>
+    `;
+  } else {
+    const ev = DATA.pca_ev;
+    s1L.textContent = 'Top-3 PCA Variance';
+    s1V.textContent = `${(ev[0] + ev[1] + ev[2]).toFixed(1)}%`;
+    s1S.textContent = `PC1 ${ev[0]}% · PC2 ${ev[1]}% · PC3 ${ev[2]}%`;
+
+    s2L.textContent = 'Unsupervised Geometry';
+    s2V.textContent = `P=${DATA.p} (ep ${DATA.epoch})`;
+    s2S.textContent = `PC1–2 capture the dominant ring (k=${topK}); PC3 lifts tokens along the next orthogonal ring`;
+
+    leg.innerHTML = `
+      <div class="leg-item"><span class="swatch" style="background:#38bdf8"></span>PC 1 & PC 2 plane (~k=${topK} ring)</div>
+      <div class="leg-item"><span class="swatch" style="background:#22c55e"></span>PC 3 axis (next orthogonal ring)</div>
+      <div class="leg-item"><span class="swatch" style="background:#94a3b8"></span>Dots colored by k=${topK} phase</div>
+    `;
+  }
+  buildMatrix();
+}
+
+function project3D(x, y, z, w, h, scale) {
+  const cy = Math.cos(state.yaw), sy = Math.sin(state.yaw);
+  const cp = Math.cos(state.pitch), sp = Math.sin(state.pitch);
+  const x1 = x * cy - y * sy;
+  const y1 = x * sy + y * cy;
+  const y2 = y1 * cp - z * sp;
+  const z2 = y1 * sp + z * cp;
+  const dist = 3.6;
+  const persp = dist / (dist - y2 * 0.45);
+  return {
+    sx: w * 0.5 + x1 * scale * persp,
+    sy: h * 0.52 - z2 * scale * persp,
+    depth: y2,
+    persp,
+  };
+}
+
+function render() {
+  const cv = document.getElementById('cv');
+  const box = document.getElementById('canvasBox');
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = box.clientWidth || 460;
+  const h = 360;
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+    cv.width = Math.round(w * dpr);
+    cv.height = Math.round(h * dpr);
+  }
+  const ctx = cv.getContext('2d');
+  ctx.save();
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, w, h);
+
+  const scale = Math.min(w, h) * 0.34;
+  const muted = getCssVar('--muted-foreground', '#94a3b8');
+
+  let ptsRaw, phaseArr, orderArr, pairData = null;
+  if (state.mode === 'iso') {
+    pairData = DATA.pairs[`${state.k1}_${state.k2}`];
+    ptsRaw = pairData.pts;
+    phaseArr = freqMap[state.k1].phase;
+    orderArr = freqMap[state.k1].order;
+  } else {
+    ptsRaw = DATA.pca3;
+    phaseArr = freqMap[topK].phase;
+    orderArr = freqMap[topK].order;
+  }
+
+  let maxR = 0.001;
+  for (const p of ptsRaw) {
+    const r = Math.hypot(p[0], p[1], p[2]);
+    if (r > maxR) maxR = r;
+  }
+  const norm = 1.05 / maxR;
+
+  const ringPts = [];
+  const diskR = 0.92;
+  for (let i = 0; i <= 72; i++) {
+    const a = (i / 72) * Math.PI * 2;
+    ringPts.push(project3D(Math.cos(a) * diskR, Math.sin(a) * diskR, 0, w, h, scale));
+  }
+  ctx.beginPath();
+  ringPts.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.sx, pt.sy) : ctx.lineTo(pt.sx, pt.sy));
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(56, 189, 248, 0.08)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(56, 189, 248, 0.38)';
+  ctx.lineWidth = 1.1;
+  ctx.stroke();
+
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+  ctx.lineWidth = 1;
+  for (let i = 0; i < 4; i++) {
+    const a = (i / 4) * Math.PI * 2;
+    const pTop = project3D(Math.cos(a) * diskR, Math.sin(a) * diskR, 0.72, w, h, scale);
+    const pBot = project3D(Math.cos(a) * diskR, Math.sin(a) * diskR, -0.72, w, h, scale);
+    ctx.beginPath();
+    ctx.moveTo(pBot.sx, pBot.sy);
+    ctx.lineTo(pTop.sx, pTop.sy);
+    ctx.stroke();
+  }
+
+  const O = project3D(0, 0, 0, w, h, scale);
+  const axX = project3D(1.12, 0, 0, w, h, scale);
+  const axY = project3D(0, 1.12, 0, w, h, scale);
+  const axZ = project3D(0, 0, 1.05, w, h, scale);
+
+  function drawLine(a, b, color, lw, dash = []) {
+    ctx.save();
+    ctx.setLineDash(dash);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = lw;
+    ctx.beginPath();
+    ctx.moveTo(a.sx, a.sy);
+    ctx.lineTo(b.sx, b.sy);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  drawLine(O, axX, 'rgba(56, 189, 248, 0.65)', 1.3);
+  drawLine(O, axY, 'rgba(56, 189, 248, 0.65)', 1.3);
+  drawLine(
+    O,
+    axZ,
+    state.mode === 'iso' ? 'rgba(148, 163, 184, 0.75)' : 'rgba(34, 197, 94, 0.85)',
+    1.4,
+    state.mode === 'iso' ? [4, 4] : []
+  );
+
+  ctx.font = '11px ui-monospace, SFMono-Regular, monospace';
+  ctx.fillStyle = muted;
+  if (state.mode === 'iso') {
+    ctx.fillText('u₁ (k₁)', axX.sx + 4, axX.sy + 3);
+    ctx.fillText('u₂ (k₁)', axY.sx + 4, axY.sy + 3);
+    ctx.fillText('90° normal', axZ.sx + 5, axZ.sy - 2);
+  } else {
+    ctx.fillText('PC 1', axX.sx + 4, axX.sy + 3);
+    ctx.fillText('PC 2', axY.sx + 4, axY.sy + 3);
+    ctx.fillStyle = '#22c55e';
+    ctx.fillText('PC 3', axZ.sx + 5, axZ.sy - 2);
+  }
+
+  const projected = ptsRaw.map((p, idx) => {
+    const pr = project3D(p[0] * norm, p[1] * norm, p[2] * norm, w, h, scale);
+    return { idx, ...pr, color: hslPhase(phaseArr[idx]) };
+  });
+
+  if (state.showLine) {
+    ctx.beginPath();
+    orderArr.forEach((tok, i) => {
+      const pt = projected[tok];
+      if (i === 0) ctx.moveTo(pt.sx, pt.sy);
+      else ctx.lineTo(pt.sx, pt.sy);
+    });
+    const first = projected[orderArr[0]];
+    ctx.lineTo(first.sx, first.sy);
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+    ctx.lineWidth = 0.9;
+    ctx.stroke();
+  }
+
+  const sorted = [...projected].sort((a, b) => a.depth - b.depth);
+  for (const pt of sorted) {
+    const r = 2.6 + 1.3 * pt.persp;
+    ctx.beginPath();
+    ctx.arc(pt.sx, pt.sy, r, 0, Math.PI * 2);
+    ctx.fillStyle = pt.color;
+    ctx.globalAlpha = 0.55 + 0.45 * Math.min(1, Math.max(0, (pt.depth + 1.1) / 2.2));
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(2, 6, 23, 0.7)';
+    ctx.lineWidth = 0.5;
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+
+  if (state.mode === 'iso' && pairData) {
+    const trueTheta = pairData.theta1 * Math.PI / 180;
+    const dev = (Math.PI / 2) - trueTheta;
+    const drawDev = state.exag ? Math.min(Math.PI * 0.44, dev * 10) : dev;
+    const drawTheta = (Math.PI / 2) - drawDev;
+
+    const vx = Math.cos(drawTheta) * 1.05;
+    const vz = Math.sin(drawTheta) * 1.05;
+    const vEnd = project3D(vx, 0, vz, w, h, scale);
+    const vNeg = project3D(-vx * 0.65, 0, -vz * 0.65, w, h, scale);
+
+    drawLine(vNeg, vEnd, '#f97316', 2.4);
+
+    ctx.beginPath();
+    const arcR = 0.42;
+    for (let i = 0; i <= 20; i++) {
+      const a = (Math.PI / 2) - (drawDev * i / 20);
+      const ap = project3D(Math.cos(a) * arcR, 0, Math.sin(a) * arcR, w, h, scale);
+      if (i === 0) ctx.moveTo(ap.sx, ap.sy);
+      else ctx.lineTo(ap.sx, ap.sy);
+    }
+    ctx.strokeStyle = '#fb923c';
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(vEnd.sx, vEnd.sy, 4, 0, Math.PI * 2);
+    ctx.fillStyle = '#f97316';
+    ctx.fill();
+
+    ctx.font = 'bold 11.5px ui-monospace, SFMono-Regular, monospace';
+    ctx.fillStyle = '#fb923c';
+    const tag = state.exag
+      ? `v₁ (k=${state.k2}, θ₁=${pairData.theta1.toFixed(1)}°, tilt×10)`
+      : `v₁ (k=${state.k2}, θ₁=${pairData.theta1.toFixed(1)}°)`;
+    ctx.fillText(tag, Math.min(w - 175, Math.max(8, vEnd.sx + 7)), Math.max(16, vEnd.sy - 4));
+  }
+
+  ctx.restore();
+}
+
+const box = document.getElementById('canvasBox');
+box.addEventListener('pointerdown', e => {
+  state.dragging = true;
+  state.lastX = e.clientX;
+  state.lastY = e.clientY;
+  box.setPointerCapture(e.pointerId);
+});
+box.addEventListener('pointermove', e => {
+  if (!state.dragging) return;
+  const dx = e.clientX - state.lastX;
+  const dy = e.clientY - state.lastY;
+  state.lastX = e.clientX;
+  state.lastY = e.clientY;
+  state.yaw += dx * 0.008;
+  state.pitch = Math.max(-1.45, Math.min(1.45, state.pitch + dy * 0.008));
+  render();
+});
+box.addEventListener('pointerup', () => { state.dragging = false; });
+box.addEventListener('pointercancel', () => { state.dragging = false; });
+
+document.getElementById('tabIso').addEventListener('click', () => { state.mode = 'iso'; syncUI(); render(); });
+document.getElementById('tabPca').addEventListener('click', () => { state.mode = 'pca'; syncUI(); render(); });
+document.getElementById('camIso').addEventListener('click', () => { state.yaw = 0.62; state.pitch = 0.42; render(); });
+document.getElementById('camTop').addEventListener('click', () => { state.yaw = 0.0; state.pitch = 1.44; render(); });
+document.getElementById('camSide').addEventListener('click', () => { state.yaw = 0.0; state.pitch = 0.06; render(); });
+
+selK1.addEventListener('change', () => {
+  const v = Number(selK1.value);
+  if (v === state.k2) { state.k2 = state.k1; selK2.value = String(state.k2); }
+  state.k1 = v;
+  syncUI();
+  render();
+});
+selK2.addEventListener('change', () => {
+  const v = Number(selK2.value);
+  if (v === state.k1) { state.k1 = state.k2; selK1.value = String(state.k1); }
+  state.k2 = v;
+  syncUI();
+  render();
+});
+document.getElementById('chkExag').addEventListener('change', e => { state.exag = e.target.checked; syncUI(); render(); });
+document.getElementById('chkLine').addEventListener('change', e => { state.showLine = e.target.checked; render(); });
+window.addEventListener('resize', render);
+
+syncUI();
+render();
+</script>
+</body>
+</html>
