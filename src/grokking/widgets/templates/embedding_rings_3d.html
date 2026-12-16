@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -8,181 +8,180 @@
 __BASE_CSS__
 .stage-grid {
   display: grid;
-  grid-template-columns: 1fr 220px;
-  gap: 14px;
+  grid-template-columns: 1fr 264px;
+  gap: var(--space-grid);
   align-items: start;
 }
-@media (max-width: 620px) {
-  .stage-grid { grid-template-columns: 1fr; }
+
+@media (max-width: 720px) {
+  .stage-grid {
+    grid-template-columns: 1fr;
+  }
 }
+
 .canvas-box {
-  position: relative;
   width: 100%;
-  height: 360px;
-  border-radius: calc(var(--radius, 8px) - 2px);
-  border: 1px solid var(--border, rgba(148, 163, 184, 0.18));
-  overflow: hidden;
-  background: var(--code-background, rgba(2, 6, 23, 0.55));
+  height: 368px;
   cursor: grab;
   touch-action: none;
 }
-.canvas-box:active { cursor: grabbing; }
-canvas {
+
+.canvas-box:active {
+  cursor: grabbing;
+}
+
+.canvas-box canvas {
   display: block;
   width: 100%;
-  height: 360px;
+  height: 368px;
 }
-.hint {
-  position: absolute;
-  bottom: 8px;
-  left: 10px;
-  font-size: 11px;
-  color: var(--muted-foreground, #94a3b8);
-  pointer-events: none;
-}
-.stats {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
+
 .legend-list {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  font-size: 11.5px;
-  color: var(--muted-foreground, #94a3b8);
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+  font: var(--text-code);
+  color: var(--color-text-muted);
 }
+
 .leg-item {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: var(--space-2);
 }
-.swatch {
-  width: 12px;
-  height: 3px;
-  border-radius: 2px;
-  flex-shrink: 0;
+
+.table-scroll {
+  overflow-x: auto;
 }
-.matrix-title {
-  font-size: 12px;
-  font-weight: 600;
-  margin-bottom: 8px;
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.matrix-sub {
-  font-size: 11px;
-  font-weight: 400;
-  color: var(--muted-foreground, #94a3b8);
-}
+
 table.mat {
   width: 100%;
   border-collapse: collapse;
-  font-family: var(--font-mono, ui-monospace, SFMono-Regular, monospace);
-  font-size: 11.5px;
+  font: var(--text-code);
+  font-variant-numeric: tabular-nums;
 }
-table.mat th, table.mat td {
-  padding: 6px;
+
+table.mat th,
+table.mat td {
+  padding: var(--component-table-cell-padding-y) var(--space-3);
   text-align: center;
-  border: 1px solid var(--border, rgba(148, 163, 184, 0.18));
+  border: var(--border-subtle);
 }
+
 table.mat th {
-  color: var(--muted-foreground, #94a3b8);
-  font-weight: 600;
-  background: var(--secondary, rgba(148, 163, 184, 0.08));
+  font: var(--text-eyebrow);
+  letter-spacing: var(--text-eyebrow-letter-spacing);
+  text-transform: uppercase;
+  color: var(--component-table-header-text);
+  background: var(--component-table-header-bg);
 }
+
 table.mat td.cell-pair {
+  color: var(--color-text-default);
   cursor: pointer;
-  transition: outline 0.12s, filter 0.12s;
+  transition: outline-color var(--motion-transition-default), filter var(--motion-transition-default);
 }
-table.mat td.cell-pair:hover { filter: brightness(1.18); }
+
+table.mat td.cell-pair:hover {
+  filter: brightness(1.18);
+}
+
 table.mat td.cell-active {
-  outline: 2px solid var(--primary, #38bdf8);
+  outline: var(--border-bright);
   outline-offset: -2px;
-  font-weight: 700;
+  font-weight: var(--font-weight-semibold);
 }
+
 table.mat td.cell-diag {
-  color: var(--muted-foreground, #94a3b8);
-  font-size: 10.5px;
+  color: var(--color-text-muted);
+}
+
+table.mat td.cell-diag-warn {
+  color: var(--color-status-warning);
+  font-weight: var(--font-weight-semibold);
+}
+
+.diag-sub {
+  display: block;
+  font: var(--text-eyebrow);
+  letter-spacing: var(--text-eyebrow-letter-spacing);
+  color: var(--color-text-subtle);
 }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="panel">
-    <div class="toolbar">
+  <section class="panel">
+    <div class="panel-header">
       <div class="seg" role="tablist">
-        <button id="tabIso" class="active" type="button">Isometric 3D Slice (k₁ plane + k₂ axis)</button>
-        <button id="tabPca" type="button">Top-3 PCA (Unsupervised)</button>
+        <button id="tabIso" class="active" type="button" role="tab">Isometric 3D slice</button>
+        <button id="tabPca" type="button" role="tab">Top-3 PCA</button>
       </div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;">
-        <button class="btn" id="camIso" type="button">3D Tilt</button>
-        <button class="btn" id="camTop" type="button">Top-Down</button>
-        <button class="btn" id="camSide" type="button">Side-On</button>
+      <div class="btn-group">
+        <button class="btn" id="camIso" type="button">3D tilt</button>
+        <button class="btn" id="camTop" type="button">Top-down</button>
+        <button class="btn" id="camSide" type="button">Side-on</button>
       </div>
     </div>
 
     <div class="controls-row" id="isoControls">
-      <label>Horizontal ring k₁:
+      <label class="field">
+        <span class="field-label">Horizontal k₁</span>
         <select id="selK1"></select>
       </label>
-      <label>Vertical axis k₂:
+      <label class="field">
+        <span class="field-label">Vertical k₂</span>
         <select id="selK2"></select>
       </label>
-      <label style="cursor:pointer;color:var(--foreground,#e2e8f0);">
+      <label class="check-label">
         <input type="checkbox" id="chkExag" checked />
-        Exaggerate tilt from 90° (10×) on v₁ arrow
+        Exaggerate tilt ×10
       </label>
-      <label style="cursor:pointer;">
+      <label class="check-label">
         <input type="checkbox" id="chkLine" checked />
-        Connect k₁ ring order
+        Connect k₁ ring
       </label>
     </div>
 
     <div class="stage-grid">
-      <div class="canvas-box" id="canvasBox">
+      <div class="canvas-box well well-interactive" id="canvasBox">
         <canvas id="cv"></canvas>
-        <div class="hint" id="hintText">Drag to rotate 3D · Colored by k₁ phase</div>
       </div>
 
-      <div class="stats">
-        <div class="stat-card">
-          <div class="stat-label" id="s1Label">Principal Angles</div>
+      <div class="stat-list">
+        <div class="stat-item">
+          <div class="stat-label" id="s1Label">Principal angles</div>
           <div class="stat-val" id="s1Val">—</div>
           <div class="stat-sub" id="s1Sub">—</div>
         </div>
-        <div class="stat-card">
-          <div class="stat-label" id="s2Label">Tilt Away From 90°</div>
+        <div class="stat-item">
+          <div class="stat-label" id="s2Label">Tilt from 90°</div>
           <div class="stat-val" id="s2Val">—</div>
           <div class="stat-sub" id="s2Sub">—</div>
         </div>
-        <div class="stat-card">
-          <div class="stat-label">3D Guide</div>
+        <div class="stat-item">
+          <div class="stat-label">3D guide</div>
           <div class="legend-list" id="legendList"></div>
         </div>
       </div>
     </div>
-  </div>
+  </section>
 
-  <div class="panel">
-    <div class="matrix-title">
-      <span id="matTitle">Pairwise Principal Angles θ₁ / θ₂ (Diagonal = within-plane cos↔sin angle)</span>
-      <span class="matrix-sub">Click any off-diagonal cell to inspect that pair in 3D</span>
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title" id="matTitle">Pairwise principal angles θ₁ / θ₂</h2>
+      <span class="mono subtle">Diagonal: cos↔sin</span>
     </div>
-    <table class="mat" id="matTable"></table>
-  </div>
+    <div class="table-scroll">
+      <table class="mat" id="matTable"></table>
+    </div>
+  </section>
 </div>
 
 <script>
-// Apply standalone page padding only when opened directly in a browser (not embedded in a themed iframe)
-if (!getComputedStyle(document.documentElement).getPropertyValue('--background').trim()) {
-  document.body.classList.add('standalone-fallback');
-}
-
 const DATA = __DATA_JSON__;
+const MONO_FONT = '"Cascadia Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace';
 
 const state = {
   mode: 'iso',
@@ -201,7 +200,7 @@ const freqMap = Object.fromEntries(DATA.freqs.map(f => [f.k, f]));
 const topK = DATA.freqs[0].k;
 
 document.getElementById('matTitle').textContent =
-  `Pairwise Principal Angles θ₁ / θ₂ in ℝ^${DATA.d_model} (Diagonal = within-plane cos↔sin angle)`;
+  `Pairwise principal angles θ₁ / θ₂ in ℝ^${DATA.d_model}`;
 
 const selK1 = document.getElementById('selK1');
 const selK2 = document.getElementById('selK2');
@@ -216,11 +215,6 @@ function hslPhase(t) {
   return `hsl(${Math.round(t * 360)}, 85%, 60%)`;
 }
 
-function getCssVar(name, fallback) {
-  const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-  return v || fallback;
-}
-
 function buildMatrix() {
   const tbl = document.getElementById('matTable');
   const ks = DATA.freqs.map(f => f.k);
@@ -232,8 +226,8 @@ function buildMatrix() {
     for (const c of ks) {
       if (r === c) {
         const fm = freqMap[r];
-        const warn = fm.cs_angle < 60 ? 'color:var(--warning,#f59e0b);font-weight:600;' : '';
-        html += `<td class="cell-diag" style="${warn}" title="Within-plane angle between cos and sin vectors">${fm.cs_angle.toFixed(1)}°<br><span style="opacity:.7">cos↔sin</span></td>`;
+        const cls = fm.cs_angle < 60 ? 'cell-diag cell-diag-warn' : 'cell-diag';
+        html += `<td class="${cls}" title="Within-plane angle between cos and sin vectors">${fm.cs_angle.toFixed(1)}°<span class="diag-sub">cos↔sin</span></td>`;
       } else {
         const p = DATA.pairs[`${r}_${c}`];
         const dev = 90 - p.theta1;
@@ -278,33 +272,33 @@ function syncUI() {
     const p = DATA.pairs[`${state.k1}_${state.k2}`];
     const dev1 = (90 - p.theta1).toFixed(2);
     const dev2 = (90 - p.theta2).toFixed(2);
-    s1L.textContent = `Principal Angles (k=${state.k1}, k=${state.k2})`;
+    s1L.textContent = `Angles (k=${state.k1}, k=${state.k2})`;
     s1V.textContent = `${p.theta1.toFixed(2)}° , ${p.theta2.toFixed(2)}°`;
-    s1S.textContent = `Exact cos(θ) = ${p.cos1.toFixed(3)}, ${p.cos2.toFixed(3)} in ℝ^${DATA.d_model}`;
+    s1S.textContent = `cos(θ) = ${p.cos1.toFixed(3)}, ${p.cos2.toFixed(3)}`;
 
-    s2L.textContent = 'Tilt Away From 90°';
-    s2V.textContent = `${dev1}° (max)`;
-    s2S.textContent = `2nd angle is ${dev2}° from 90° · 100% angle-preserving 3D slice`;
+    s2L.textContent = 'Tilt from 90°';
+    s2V.textContent = `${dev1}°`;
+    s2S.textContent = `2nd angle ${dev2}° · isometric slice`;
 
     leg.innerHTML = `
-      <div class="leg-item"><span class="swatch" style="background:#38bdf8"></span>Horizontal disk: k=${state.k1} ring plane</div>
-      <div class="leg-item"><span class="swatch" style="background:#94a3b8;height:2px"></span>Exact 90° orthogonal normal (z)</div>
-      <div class="leg-item"><span class="swatch" style="background:#f97316"></span>k=${state.k2} principal axis v₁ (${state.exag ? 'tilt ×10' : 'true angle'})</div>
+      <div class="leg-item"><span class="sw" style="background:#38bdf8"></span>k=${state.k1} ring plane</div>
+      <div class="leg-item"><span class="sw" style="background:#9c9793"></span>90° orthogonal normal</div>
+      <div class="leg-item"><span class="sw" style="background:#f97316"></span>k=${state.k2} v₁ (${state.exag ? 'tilt ×10' : 'true'})</div>
     `;
   } else {
     const ev = DATA.pca_ev;
-    s1L.textContent = 'Top-3 PCA Variance';
+    s1L.textContent = 'Top-3 PCA var';
     s1V.textContent = `${(ev[0] + ev[1] + ev[2]).toFixed(1)}%`;
     s1S.textContent = `PC1 ${ev[0]}% · PC2 ${ev[1]}% · PC3 ${ev[2]}%`;
 
-    s2L.textContent = 'Unsupervised Geometry';
-    s2V.textContent = `P=${DATA.p} (ep ${DATA.epoch})`;
-    s2S.textContent = `PC1–2 capture the dominant ring (k=${topK}); PC3 lifts tokens along the next orthogonal ring`;
+    s2L.textContent = 'Embedding';
+    s2V.textContent = `P=${DATA.p} · ep ${DATA.epoch}`;
+    s2S.textContent = `Colored by k=${topK} phase`;
 
     leg.innerHTML = `
-      <div class="leg-item"><span class="swatch" style="background:#38bdf8"></span>PC 1 & PC 2 plane (~k=${topK} ring)</div>
-      <div class="leg-item"><span class="swatch" style="background:#22c55e"></span>PC 3 axis (next orthogonal ring)</div>
-      <div class="leg-item"><span class="swatch" style="background:#94a3b8"></span>Dots colored by k=${topK} phase</div>
+      <div class="leg-item"><span class="sw" style="background:#38bdf8"></span>PC1–2 plane (~k=${topK})</div>
+      <div class="leg-item"><span class="sw" style="background:#22c55e"></span>PC3 axis</div>
+      <div class="leg-item"><span class="sw" style="background:#9c9793"></span>k=${topK} phase color</div>
     `;
   }
   buildMatrix();
@@ -332,7 +326,7 @@ function render() {
   const box = document.getElementById('canvasBox');
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const w = box.clientWidth || 460;
-  const h = 360;
+  const h = 368;
   if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
     cv.width = Math.round(w * dpr);
     cv.height = Math.round(h * dpr);
@@ -343,7 +337,6 @@ function render() {
   ctx.clearRect(0, 0, w, h);
 
   const scale = Math.min(w, h) * 0.34;
-  const muted = getCssVar('--muted-foreground', '#94a3b8');
 
   let ptsRaw, phaseArr, orderArr, pairData = null;
   if (state.mode === 'iso') {
@@ -379,7 +372,7 @@ function render() {
   ctx.lineWidth = 1.1;
   ctx.stroke();
 
-  ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+  ctx.strokeStyle = 'rgba(236, 233, 228, 0.12)';
   ctx.lineWidth = 1;
   for (let i = 0; i < 4; i++) {
     const a = (i / 4) * Math.PI * 2;
@@ -413,13 +406,13 @@ function render() {
   drawLine(
     O,
     axZ,
-    state.mode === 'iso' ? 'rgba(148, 163, 184, 0.75)' : 'rgba(34, 197, 94, 0.85)',
+    state.mode === 'iso' ? 'rgba(182, 178, 173, 0.72)' : 'rgba(34, 197, 94, 0.85)',
     1.4,
     state.mode === 'iso' ? [4, 4] : []
   );
 
-  ctx.font = '11px ui-monospace, SFMono-Regular, monospace';
-  ctx.fillStyle = muted;
+  ctx.font = `11px ${MONO_FONT}`;
+  ctx.fillStyle = '#b6b2ad';
   if (state.mode === 'iso') {
     ctx.fillText('u₁ (k₁)', axX.sx + 4, axX.sy + 3);
     ctx.fillText('u₂ (k₁)', axY.sx + 4, axY.sy + 3);
@@ -445,7 +438,7 @@ function render() {
     });
     const first = projected[orderArr[0]];
     ctx.lineTo(first.sx, first.sy);
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+    ctx.strokeStyle = 'rgba(236, 233, 228, 0.22)';
     ctx.lineWidth = 0.9;
     ctx.stroke();
   }
@@ -458,7 +451,7 @@ function render() {
     ctx.fillStyle = pt.color;
     ctx.globalAlpha = 0.55 + 0.45 * Math.min(1, Math.max(0, (pt.depth + 1.1) / 2.2));
     ctx.fill();
-    ctx.strokeStyle = 'rgba(2, 6, 23, 0.7)';
+    ctx.strokeStyle = 'rgba(20, 17, 16, 0.8)';
     ctx.lineWidth = 0.5;
     ctx.stroke();
   }
@@ -494,10 +487,10 @@ function render() {
     ctx.fillStyle = '#f97316';
     ctx.fill();
 
-    ctx.font = 'bold 11.5px ui-monospace, SFMono-Regular, monospace';
+    ctx.font = `600 11.5px ${MONO_FONT}`;
     ctx.fillStyle = '#fb923c';
     const tag = state.exag
-      ? `v₁ (k=${state.k2}, θ₁=${pairData.theta1.toFixed(1)}°, tilt×10)`
+      ? `v₁ (k=${state.k2}, θ₁=${pairData.theta1.toFixed(1)}°, ×10)`
       : `v₁ (k=${state.k2}, θ₁=${pairData.theta1.toFixed(1)}°)`;
     ctx.fillText(tag, Math.min(w - 175, Math.max(8, vEnd.sx + 7)), Math.max(16, vEnd.sy - 4));
   }

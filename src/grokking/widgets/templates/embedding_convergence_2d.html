@@ -1,137 +1,145 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>__TITLE__</title>
 <style>
 __BASE_CSS__
-.scrubber {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 10px;
-  padding: 8px 10px;
-  border-radius: calc(var(--radius, 8px) - 2px);
-  background: var(--secondary, rgba(148, 163, 184, 0.08));
-  border: 1px solid var(--border, rgba(148, 163, 184, 0.18));
-}
-.scrubber input[type="range"] {
-  flex: 1 1 140px;
-  accent-color: var(--primary, #38bdf8);
-  cursor: pointer;
-}
-.ep-pill {
-  font-family: var(--font-mono, ui-monospace, SFMono-Regular, monospace);
-  font-size: 12px;
-  font-weight: 600;
-  min-width: 170px;
-  text-align: right;
-  color: var(--foreground, #f8fafc);
-}
 .ring-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
+  gap: var(--space-grid);
 }
-@media (max-width: 600px) {
-  .ring-grid { grid-template-columns: 1fr; }
+
+@media (max-width: 680px) {
+  .ring-grid {
+    grid-template-columns: 1fr;
+  }
 }
+
 .ring-card {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-2);
 }
+
 .ring-hdr {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  gap: 6px;
-  font-size: 12px;
-  font-weight: 600;
+  gap: var(--space-2);
 }
+
+.ring-title {
+  font: var(--text-label);
+  color: var(--color-text-default);
+}
+
 .ring-sub {
-  font-family: var(--font-mono, ui-monospace, SFMono-Regular, monospace);
-  font-size: 11px;
-  font-weight: 400;
-  color: var(--muted-foreground, #94a3b8);
+  font: var(--text-code);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-muted);
 }
+
 .ring-box {
-  position: relative;
   width: 100%;
-  height: 300px;
-  border-radius: calc(var(--radius, 8px) - 2px);
-  border: 1px solid var(--border, rgba(148, 163, 184, 0.22));
-  background: var(--code-background, rgba(2, 6, 23, 0.58));
-  overflow: hidden;
+  height: 310px;
   cursor: crosshair;
 }
+
 .ring-box canvas {
   display: block;
   width: 100%;
-  height: 300px;
+  height: 310px;
 }
+
 .hover-bar {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 8px;
-  margin-top: 8px;
-  font-family: var(--font-mono, ui-monospace, SFMono-Regular, monospace);
-  font-size: 11px;
-  color: var(--muted-foreground, #94a3b8);
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: var(--border-subtle);
+  font: var(--text-code);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-muted);
 }
+
+.hover-token {
+  color: var(--color-text-default);
+}
+
 .charts-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  gap: var(--space-grid);
 }
-@media (max-width: 600px) {
-  .charts-row { grid-template-columns: 1fr; }
+
+@media (max-width: 680px) {
+  .charts-row {
+    grid-template-columns: 1fr;
+  }
 }
+
+.mini-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.mini-hdr {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.mini-title {
+  font: var(--text-label);
+  color: var(--color-text-default);
+}
+
+.mini-leg {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  font: var(--text-code);
+  color: var(--color-text-muted);
+}
+
+.leg-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
 .mini-chart-box {
-  height: 92px;
-  border-radius: calc(var(--radius, 8px) - 2px);
-  border: 1px solid var(--border, rgba(148, 163, 184, 0.18));
-  background: var(--code-background, rgba(2, 6, 23, 0.45));
-  overflow: hidden;
+  height: 96px;
   cursor: pointer;
 }
+
 .mini-chart-box canvas {
   display: block;
   width: 100%;
-  height: 92px;
-}
-.mini-hdr {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 11.5px;
-  font-weight: 600;
-  margin-bottom: 5px;
-  gap: 6px;
-}
-.mini-leg {
-  font-family: var(--font-mono, ui-monospace, SFMono-Regular, monospace);
-  font-size: 10.5px;
-  font-weight: 400;
-  color: var(--muted-foreground, #94a3b8);
+  height: 96px;
 }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="panel">
-    <div class="toolbar">
-      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <label style="font-size:12px;color:var(--muted-foreground,#94a3b8);display:inline-flex;align-items:center;gap:5px;">
-          Fourier Plane:
+  <section class="panel">
+    <div class="panel-header">
+      <div class="controls-row">
+        <label class="field">
+          <span class="field-label">Fourier plane</span>
           <select id="selFreq"></select>
         </label>
-        <label style="font-size:12px;color:var(--muted-foreground,#94a3b8);display:inline-flex;align-items:center;gap:5px;">
-          Speed:
+        <label class="field">
+          <span class="field-label">Speed</span>
           <select id="selSpeed">
             <option value="160">0.5×</option>
             <option value="85" selected>1×</option>
@@ -139,88 +147,88 @@ __BASE_CSS__
           </select>
         </label>
       </div>
-      <div class="controls-row" style="margin-bottom:0;">
-        <label style="cursor:pointer;"><input type="checkbox" id="chkRing" checked /> Ring line</label>
-        <label style="cursor:pointer;"><input type="checkbox" id="chkGhost" checked /> Final ghost</label>
-        <label style="cursor:pointer;"><input type="checkbox" id="chkTrails" checked /> Trails</label>
-        <label style="cursor:pointer;"><input type="checkbox" id="chkLabels" checked /> Token labels</label>
+      <div class="controls-row">
+        <label class="check-label"><input type="checkbox" id="chkRing" checked /> Ring line</label>
+        <label class="check-label"><input type="checkbox" id="chkGhost" checked /> Final ghost</label>
+        <label class="check-label"><input type="checkbox" id="chkTrails" checked /> Trails</label>
+        <label class="check-label"><input type="checkbox" id="chkLabels" checked /> Token labels</label>
       </div>
     </div>
 
     <div class="scrubber">
-      <button class="btn" id="btnPlay" type="button">▶ Play</button>
-      <input type="range" id="rngFrame" min="0" max="0" value="0" />
-      <button class="btn" id="jmpStart" type="button">Ep 0</button>
-      <button class="btn" id="jmpMem" type="button">Mem</button>
-      <button class="btn" id="jmpGrok" type="button">Grok</button>
-      <button class="btn" id="jmpEnd" type="button">Final</button>
+      <button class="btn btn-primary" id="btnPlay" type="button">Play</button>
+      <input type="range" id="rngFrame" min="0" max="0" value="0" aria-label="Epoch" />
+      <div class="btn-group">
+        <button class="btn" id="jmpStart" type="button">Ep 0</button>
+        <button class="btn" id="jmpMem" type="button">Mem</button>
+        <button class="btn" id="jmpGrok" type="button">Grok</button>
+        <button class="btn" id="jmpEnd" type="button">Final</button>
+      </div>
       <div class="ep-pill" id="epPill">ep 0</div>
     </div>
 
     <div class="ring-grid">
       <div class="ring-card">
         <div class="ring-hdr">
-          <span>Fixed Final Top-2 PCA</span>
+          <span class="ring-title">Fixed final top-2 PCA</span>
           <span class="ring-sub" id="pcaSub"></span>
         </div>
-        <div class="ring-box" id="pcaBox">
+        <div class="ring-box well well-interactive" id="pcaBox">
           <canvas id="pcaCv"></canvas>
         </div>
       </div>
 
       <div class="ring-card">
         <div class="ring-hdr">
-          <span id="fTitle">Fixed Final Fourier Plane</span>
+          <span class="ring-title" id="fTitle">Fixed final Fourier plane</span>
           <span class="ring-sub" id="fSub"></span>
         </div>
-        <div class="ring-box" id="fBox">
+        <div class="ring-box well well-interactive" id="fBox">
           <canvas id="fCv"></canvas>
         </div>
       </div>
     </div>
 
     <div class="hover-bar">
-      <span id="hoverToken">Hover any token dot to highlight it across both projections</span>
+      <span id="hoverToken" class="subtle">Token —</span>
       <span id="colorKey"></span>
     </div>
-  </div>
+  </section>
 
-  <div class="panel">
+  <section class="panel">
     <div class="charts-row">
-      <div>
+      <div class="mini-col">
         <div class="mini-hdr">
-          <span>Train & Validation Accuracy</span>
+          <span class="mini-title">Train &amp; validation accuracy</span>
           <span class="mini-leg">
-            <span style="color:#38bdf8;">■ Train</span> · <span style="color:#f97316;">■ Val</span>
+            <span class="leg-chip"><i class="sw" style="background:#38bdf8;"></i>Train</span>
+            <span class="leg-chip"><i class="sw" style="background:#f97316;"></i>Val</span>
           </span>
         </div>
-        <div class="mini-chart-box" id="accBox" title="Click to jump epoch">
+        <div class="mini-chart-box well well-interactive" id="accBox">
           <canvas id="accCv"></canvas>
         </div>
       </div>
 
-      <div>
+      <div class="mini-col">
         <div class="mini-hdr">
-          <span>Fourier Energy Sparsification (%)</span>
+          <span class="mini-title">Fourier energy sparsification (%)</span>
           <span class="mini-leg" id="specLeg"></span>
         </div>
-        <div class="mini-chart-box" id="specBox" title="Click to jump epoch">
+        <div class="mini-chart-box well well-interactive" id="specBox">
           <canvas id="specCv"></canvas>
         </div>
       </div>
     </div>
-  </div>
+  </section>
 </div>
 
 <script>
-if (!getComputedStyle(document.documentElement).getPropertyValue('--background').trim()) {
-  document.body.classList.add('standalone-fallback');
-}
-
 const DATA = __DATA_JSON__;
 const P = DATA.p;
 const F = DATA.n_frames;
 const FREQ_PALETTE = ['#f97316', '#22c55e', '#38bdf8', '#e879f9'];
+const MONO_FONT = '"Cascadia Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace';
 
 // Decode int16 binary projections synchronously
 const binStr = atob(DATA.bin_b64);
@@ -257,8 +265,8 @@ document.getElementById('pcaSub').textContent =
   `${DATA.pca.ev[0]}% + ${DATA.pca.ev[1]}% var`;
 
 document.getElementById('specLeg').innerHTML = DATA.fourier_planes
-  .map((fp, i) => `<span style="color:${FREQ_PALETTE[i % FREQ_PALETTE.length]};">■ k=${fp.k}</span>`)
-  .join(' ') + ' <span style="color:#94a3b8;">┄ rest</span>';
+  .map((fp, i) => `<span class="leg-chip"><i class="sw" style="background:${FREQ_PALETTE[i % FREQ_PALETTE.length]};"></i>k=${fp.k}</span>`)
+  .join('') + '<span class="leg-chip"><i class="sw" style="background:#9c9793;height:2px;"></i>rest</span>';
 
 function hslPhase(t) {
   return `hsl(${Math.round(t * 360)}, 85%, 60%)`;
@@ -272,7 +280,7 @@ function getXY(arr, scale, frame, tok) {
 function drawRingCanvas(cv, box, arr, scale, lim, fp, colorByTopK) {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const w = box.clientWidth || 320;
-  const h = 300;
+  const h = 310;
   if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
     cv.width = Math.round(w * dpr);
     cv.height = Math.round(h * dpr);
@@ -282,14 +290,14 @@ function drawRingCanvas(cv, box, arr, scale, lim, fp, colorByTopK) {
   ctx.scale(dpr, dpr);
   ctx.clearRect(0, 0, w, h);
 
-  const side = Math.min(w, h) - 24;
+  const side = Math.min(w, h) - 28;
   const cx = w * 0.5;
   const cy = h * 0.5;
   const toSX = x => cx + (x / lim) * (side * 0.5);
   const toSY = y => cy - (y / lim) * (side * 0.5);
 
   // Faint crosshairs
-  ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+  ctx.strokeStyle = 'rgba(236, 233, 228, 0.10)';
   ctx.lineWidth = 1;
   ctx.beginPath();
   ctx.moveTo(cx - side * 0.5, cy); ctx.lineTo(cx + side * 0.5, cy);
@@ -304,7 +312,7 @@ function drawRingCanvas(cv, box, arr, scale, lim, fp, colorByTopK) {
   if (state.showGhost) {
     ctx.save();
     ctx.setLineDash([3, 3]);
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.34)';
+    ctx.strokeStyle = 'rgba(236, 233, 228, 0.30)';
     ctx.lineWidth = 1.0;
     ctx.beginPath();
     for (let i = 0; i <= P; i++) {
@@ -319,7 +327,7 @@ function drawRingCanvas(cv, box, arr, scale, lim, fp, colorByTopK) {
 
   // Current connecting ring perimeter
   if (state.showRing) {
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.28)';
+    ctx.strokeStyle = 'rgba(236, 233, 228, 0.24)';
     ctx.lineWidth = 0.9;
     ctx.beginPath();
     for (let i = 0; i <= P; i++) {
@@ -358,7 +366,7 @@ function drawRingCanvas(cv, box, arr, scale, lim, fp, colorByTopK) {
     ctx.arc(sx, sy, isHov ? 6.0 : 3.2, 0, Math.PI * 2);
     ctx.fillStyle = hslPhase(phase[tok]);
     ctx.fill();
-    ctx.strokeStyle = isHov ? '#ffffff' : 'rgba(2, 6, 23, 0.8)';
+    ctx.strokeStyle = isHov ? '#f9f6f2' : 'rgba(20, 17, 16, 0.85)';
     ctx.lineWidth = isHov ? 2.0 : 0.6;
     ctx.stroke();
   }
@@ -366,8 +374,8 @@ function drawRingCanvas(cv, box, arr, scale, lim, fp, colorByTopK) {
   // Key token labels (0, 1, inv_k)
   if (state.showLabels) {
     const keyToks = [0, 1, refFp.inv_k];
-    ctx.font = 'bold 10.5px ui-monospace, SFMono-Regular, monospace';
-    ctx.fillStyle = '#f8fafc';
+    ctx.font = `600 11px ${MONO_FONT}`;
+    ctx.fillStyle = '#ece9e4';
     for (const tok of keyToks) {
       const [x, y] = getXY(arr, scale, state.frameIdx, tok);
       ctx.fillText(String(tok), toSX(x) + 5, toSY(y) - 4);
@@ -381,7 +389,7 @@ function renderAccChart() {
   const box = document.getElementById('accBox');
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const w = box.clientWidth || 320;
-  const h = 92;
+  const h = 96;
   if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
     cv.width = Math.round(w * dpr);
     cv.height = Math.round(h * dpr);
@@ -391,13 +399,13 @@ function renderAccChart() {
   ctx.scale(dpr, dpr);
   ctx.clearRect(0, 0, w, h);
 
-  const padL = 28, padR = 10, padT = 8, padB = 14;
+  const padL = 30, padR = 10, padT = 10, padB = 14;
   const pw = w - padL - padR, ph = h - padT - padB;
   const maxEp = Math.max(1, DATA.epochs[F - 1]);
   const xOf = ep => padL + (ep / maxEp) * pw;
   const yOf = v => padT + (1 - v / 100) * ph;
 
-  ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+  ctx.strokeStyle = 'rgba(236, 233, 228, 0.10)';
   ctx.lineWidth = 1;
   for (const pct of [0, 50, 100]) {
     ctx.beginPath(); ctx.moveTo(padL, yOf(pct)); ctx.lineTo(w - padR, yOf(pct)); ctx.stroke();
@@ -421,10 +429,10 @@ function renderAccChart() {
   ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(xc, padT - 2); ctx.lineTo(xc, h - padB + 2); ctx.stroke();
 
-  ctx.font = '9.5px ui-monospace, SFMono-Regular, monospace';
-  ctx.fillStyle = '#94a3b8';
-  ctx.fillText('100', 2, padT + 4);
-  ctx.fillText('0', 14, h - padB + 3);
+  ctx.font = `10px ${MONO_FONT}`;
+  ctx.fillStyle = '#9c9793';
+  ctx.fillText('100', 3, padT + 4);
+  ctx.fillText('0', 15, h - padB + 3);
   ctx.restore();
 }
 
@@ -433,7 +441,7 @@ function renderSpecChart() {
   const box = document.getElementById('specBox');
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const w = box.clientWidth || 320;
-  const h = 92;
+  const h = 96;
   if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
     cv.width = Math.round(w * dpr);
     cv.height = Math.round(h * dpr);
@@ -443,19 +451,19 @@ function renderSpecChart() {
   ctx.scale(dpr, dpr);
   ctx.clearRect(0, 0, w, h);
 
-  const padL = 28, padR = 10, padT = 8, padB = 14;
+  const padL = 30, padR = 10, padT = 10, padB = 14;
   const pw = w - padL - padR, ph = h - padT - padB;
   const maxEp = Math.max(1, DATA.epochs[F - 1]);
   const xOf = ep => padL + (ep / maxEp) * pw;
   const yOf = v => padT + (1 - Math.min(100, v) / 100) * ph;
 
-  ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+  ctx.strokeStyle = 'rgba(236, 233, 228, 0.10)';
   ctx.lineWidth = 1;
   for (const pct of [0, 50, 100]) {
     ctx.beginPath(); ctx.moveTo(padL, yOf(pct)); ctx.lineTo(w - padR, yOf(pct)); ctx.stroke();
   }
 
-  // Residual non-key energy (dashed gray)
+  // Residual non-key energy (dashed)
   ctx.save();
   ctx.setLineDash([3, 3]);
   ctx.beginPath();
@@ -463,7 +471,7 @@ function renderSpecChart() {
     const x = xOf(DATA.epochs[i]), y = yOf(DATA.residual_energy[i]);
     if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
   }
-  ctx.strokeStyle = '#94a3b8';
+  ctx.strokeStyle = '#9c9793';
   ctx.lineWidth = 1.4;
   ctx.stroke();
   ctx.restore();
@@ -485,10 +493,10 @@ function renderSpecChart() {
   ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(xc, padT - 2); ctx.lineTo(xc, h - padB + 2); ctx.stroke();
 
-  ctx.font = '9.5px ui-monospace, SFMono-Regular, monospace';
-  ctx.fillStyle = '#94a3b8';
-  ctx.fillText('100', 2, padT + 4);
-  ctx.fillText('0', 14, h - padB + 3);
+  ctx.font = `10px ${MONO_FONT}`;
+  ctx.fillStyle = '#9c9793';
+  ctx.fillText('100', 3, padT + 4);
+  ctx.fillText('0', 15, h - padB + 3);
   ctx.restore();
 }
 
@@ -497,11 +505,11 @@ function renderAll() {
   const fp = DATA.fourier_planes[state.freqIdx];
   document.getElementById('epPill').textContent =
     `ep ${ep} · tr ${DATA.train_acc[state.frameIdx].toFixed(0)}% · va ${DATA.val_acc[state.frameIdx].toFixed(0)}%`;
-  document.getElementById('fTitle').textContent = `Fixed Final Fourier Plane (k=${fp.k})`;
+  document.getElementById('fTitle').textContent = `Fixed final Fourier plane (k=${fp.k})`;
   document.getElementById('fSub').textContent =
     `${DATA.freq_energy_series[String(fp.k)][state.frameIdx].toFixed(1)}% now · ${fp.energy_pct}% final`;
   document.getElementById('colorKey').textContent =
-    `Left colored by k=${DATA.fourier_planes[0].k} phase · Right by k=${fp.k} phase`;
+    `Left: k=${DATA.fourier_planes[0].k} phase · Right: k=${fp.k} phase`;
 
   drawRingCanvas(
     document.getElementById('pcaCv'),
@@ -524,15 +532,17 @@ function renderAll() {
   renderAccChart();
   renderSpecChart();
 
+  const hoverEl = document.getElementById('hoverToken');
   if (state.hoverTok >= 0) {
     const a = state.hoverTok;
     const phTop = (a * DATA.fourier_planes[0].k) % P;
     const phCur = (a * fp.k) % P;
-    document.getElementById('hoverToken').textContent =
-      `Token a=${a} · (${DATA.fourier_planes[0].k}·a mod ${P})=${phTop} · (${fp.k}·a mod ${P})=${phCur}`;
+    hoverEl.className = 'hover-token';
+    hoverEl.textContent =
+      `a=${a} · (${DATA.fourier_planes[0].k}·a mod ${P})=${phTop} · (${fp.k}·a mod ${P})=${phCur}`;
   } else {
-    document.getElementById('hoverToken').textContent =
-      'Hover any token dot to highlight it across both projections';
+    hoverEl.className = 'subtle';
+    hoverEl.textContent = 'Token —';
   }
 }
 
@@ -540,7 +550,7 @@ function hitTestCanvas(box, arr, scale, lim, evt) {
   const rect = box.getBoundingClientRect();
   const mx = evt.clientX - rect.left;
   const my = evt.clientY - rect.top;
-  const side = Math.min(rect.width, rect.height) - 24;
+  const side = Math.min(rect.width, rect.height) - 28;
   const cx = rect.width * 0.5, cy = rect.height * 0.5;
   let best = -1, bestD2 = 144; // 12px hit radius
   for (let tok = 0; tok < P; tok++) {
@@ -569,7 +579,7 @@ fBox.addEventListener('pointerleave', () => { if (state.hoverTok !== -1) { state
 
 function setPlaying(on) {
   state.playing = on;
-  document.getElementById('btnPlay').textContent = on ? '⏸ Pause' : '▶ Play';
+  document.getElementById('btnPlay').textContent = on ? 'Pause' : 'Play';
   if (state.timer) { clearInterval(state.timer); state.timer = null; }
   if (on) {
     if (state.frameIdx >= F - 1) state.frameIdx = 0;
@@ -625,7 +635,7 @@ document.getElementById('jmpEnd').addEventListener('click', () => {
 function jumpFromChart(box, evt) {
   setPlaying(false);
   const rect = box.getBoundingClientRect();
-  const padL = 28, padR = 10;
+  const padL = 30, padR = 10;
   const frac = Math.max(0, Math.min(1, (evt.clientX - rect.left - padL) / Math.max(1, rect.width - padL - padR)));
   state.frameIdx = nearestFrame(frac * DATA.epochs[F - 1]);
   rngFrame.value = String(state.frameIdx);

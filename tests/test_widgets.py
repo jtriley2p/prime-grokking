@@ -96,6 +96,10 @@ def test_build_widgets_and_widgets_only_cli(tmp_path: Path) -> None:
         assert "__DATA_JSON__" not in html_text
         assert "__BASE_CSS__" not in html_text
         assert "__TITLE__" not in html_text
+        assert "--color-bg-canvas: #1c1917;" in html_text
+        assert 'data-theme="dark"' in html_text
+        assert "data:font/woff2;base64," in html_text
+        assert "./fonts/" not in html_text
 
     updated_summary = json.loads((out_dir / "summary.json").read_text(encoding="utf-8"))
     widget_ids = [w["id"] for w in updated_summary["widgets"]]

@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import base64
+from functools import lru_cache
 from importlib import resources
 import json
 from pathlib import Path
+import re
 from typing import Any
 
 import numpy as np
@@ -15,20 +18,42 @@ from grokking.widgets.embedding_convergence_2d import build_embedding_convergenc
 from grokking.widgets.embedding_rings_3d import build_embedding_rings_3d_payload
 from grokking.widgets.mlp_neurons import build_mlp_neurons_payload
 
+_FONT_SRC_RE = re.compile(
+    r'src:\s*url\("\./fonts/([^"]+\.woff2)"\)\s*format\("woff2"\)'
+    r'(?:,\s*url\("\./fonts/[^"]+\.ttf"\)\s*format\("truetype"\))?;'
+)
+
 
 def _load_template(name: str) -> str:
     return (resources.files("grokking.widgets") / "templates" / name).read_text(encoding="utf-8")
 
 
+@lru_cache(maxsize=1)
+def _load_flint_tokens_css() -> str:
+    """Load Flint's tokens.css with bundled woff2 fonts inlined as data URIs."""
+    flint_dir = resources.files("grokking.widgets") / "templates" / "flint"
+    tokens_css = (flint_dir / "tokens.css").read_text(encoding="utf-8")
+
+    def _inline_woff2(match: re.Match[str]) -> str:
+        font_name = match.group(1)
+        raw = (flint_dir / "fonts" / font_name).read_bytes()
+        b64 = base64.b64encode(raw).decode("ascii")
+        return f'src: url("data:font/woff2;base64,{b64}") format("woff2");'
+
+    return _FONT_SRC_RE.sub(_inline_woff2, tokens_css)
+
+
 def render_widget_html(template_name: str, *, title: str, payload: dict[str, Any]) -> str:
-    """Inject shared base CSS and JSON payload into an HTML widget template."""
+    """Inject Flint tokens, shared base CSS, and JSON payload into an HTML widget template."""
+    flint_css = _load_flint_tokens_css()
     base_css = _load_template("base.css")
+    combined_css = f"{flint_css}\n{base_css}"
     template = _load_template(template_name)
     # Prevent closing </script> sequences inside inlined JSON
     safe_json = json.dumps(payload, separators=(",", ":")).replace("</", "<\\/")
     return (
         template.replace("__TITLE__", title)
-        .replace("__BASE_CSS__", base_css)
+        .replace("__BASE_CSS__", combined_css)
         .replace("__DATA_JSON__", safe_json)
     )
 

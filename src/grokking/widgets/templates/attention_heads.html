@@ -1,293 +1,308 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>__TITLE__</title>
 <style>
 __BASE_CSS__
-.scrubber {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 12px;
-  padding: 8px 10px;
-  border-radius: calc(var(--radius, 8px) - 2px);
-  background: var(--secondary, rgba(148, 163, 184, 0.08));
-  border: 1px solid var(--border, rgba(148, 163, 184, 0.18));
-}
-.scrubber input[type="range"] {
-  flex: 1 1 160px;
-  accent-color: var(--primary, #38bdf8);
-  cursor: pointer;
-}
-.ep-pill {
-  font-family: var(--font-mono, ui-monospace, SFMono-Regular, monospace);
-  font-size: 12px;
-  font-weight: 600;
-  min-width: 175px;
-  text-align: right;
-  color: var(--foreground, #f8fafc);
-}
 .col-header {
   display: grid;
-  grid-template-columns: 118px repeat(4, 1fr);
-  gap: 6px;
-  margin-bottom: 6px;
-  padding: 0 8px;
-  font-family: var(--font-mono, ui-monospace, SFMono-Regular, monospace);
-  font-size: 11.5px;
-  font-weight: 600;
-  color: var(--muted-foreground, #94a3b8);
+  grid-template-columns: 132px repeat(4, 1fr);
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+  padding: 0 var(--space-3);
+  font: var(--text-eyebrow);
+  letter-spacing: var(--text-eyebrow-letter-spacing);
+  text-transform: uppercase;
+  color: var(--color-text-subtle);
   text-align: center;
 }
+
 .col-header .head-col-lbl {
   text-align: left;
-  padding-left: 2px;
 }
-/* Clearly separated head rows with generous vertical margin between heads */
+
+/* Clearly separated head rows with generous vertical spacing between heads */
 .heads-stack {
   display: flex;
   flex-direction: column;
-  gap: 11px;
+  gap: var(--space-3);
 }
+
 .sbs-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
+  gap: var(--space-4);
 }
-@media (max-width: 620px) {
-  .sbs-grid { grid-template-columns: 1fr; }
+
+@media (max-width: 680px) {
+  .sbs-grid {
+    grid-template-columns: 1fr;
+  }
 }
+
 .sbs-col {
-  padding: 8px 9px;
-  border-radius: calc(var(--radius, 8px) - 1px);
-  border: 1px solid var(--border, rgba(148, 163, 184, 0.22));
-  background: var(--code-background, rgba(2, 6, 23, 0.35));
+  padding: var(--space-3);
+  border: var(--border-subtle);
+  border-radius: var(--radius-none);
+  background: var(--color-bg-sunken);
 }
+
 .sbs-col-title {
-  font-family: var(--font-mono, ui-monospace, SFMono-Regular, monospace);
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--foreground, #f8fafc);
-  margin-bottom: 6px;
   display: flex;
   justify-content: space-between;
   align-items: baseline;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+  padding-bottom: var(--space-2);
+  border-bottom: var(--border-subtle);
+  font: var(--text-label);
+  color: var(--color-text-default);
 }
+
 .col-header.compact {
-  grid-template-columns: 76px repeat(4, 1fr);
-  gap: 4px;
-  padding: 0 5px;
-  font-size: 10.5px;
-  margin-bottom: 5px;
+  grid-template-columns: 84px repeat(4, 1fr);
+  gap: var(--space-1);
+  padding: 0 var(--space-2);
+  margin-bottom: var(--space-2);
 }
+
 .heads-stack.compact {
-  gap: 8px;
+  gap: var(--space-2);
 }
-.head-card.compact {
-  grid-template-columns: 76px repeat(4, 1fr);
-  gap: 4px;
-  padding: 5px 6px;
-}
-.head-card.compact .head-name { font-size: 11.5px; }
-.head-card.compact .head-freq { font-size: 9.5px; }
-.head-card.compact .heat-cell { height: 40px; }
-.head-card.compact .heat-val { font-size: 11.5px; }
-.head-card.compact .heat-std { font-size: 9px; }
-.traj-op-label {
-  font-family: var(--font-mono, ui-monospace, SFMono-Regular, monospace);
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--muted-foreground, #94a3b8);
-  margin: 8px 0 5px;
-}
-.traj-op-label:first-child { margin-top: 0; }
+
 .head-card {
   display: grid;
-  grid-template-columns: 118px repeat(4, 1fr);
-  gap: 6px;
+  grid-template-columns: 132px repeat(4, 1fr);
+  gap: var(--space-2);
   align-items: center;
-  padding: 7px 8px;
-  border-radius: calc(var(--radius, 8px) - 1px);
-  border: 1px solid var(--border, rgba(148, 163, 184, 0.24));
-  background: var(--code-background, rgba(2, 6, 23, 0.45));
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-subtle);
+  border-radius: var(--radius-none);
+  background: var(--color-bg-sunken);
 }
+
+.head-card.compact {
+  grid-template-columns: 84px repeat(4, 1fr);
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  background: var(--color-bg-canvas);
+}
+
 .head-meta {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding-left: 2px;
 }
+
 .head-name {
-  font-family: var(--font-mono, ui-monospace, SFMono-Regular, monospace);
-  font-size: 12.5px;
-  font-weight: 700;
-  color: var(--foreground, #f8fafc);
+  font: var(--text-code);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-default);
 }
+
 .head-freq {
-  font-family: var(--font-mono, ui-monospace, SFMono-Regular, monospace);
-  font-size: 10.5px;
-  color: var(--muted-foreground, #94a3b8);
+  font: var(--text-eyebrow);
+  letter-spacing: var(--text-eyebrow-letter-spacing);
+  color: var(--color-text-subtle);
 }
+
+.head-card.compact .head-name {
+  font-size: 12px;
+}
+
+.head-card.compact .heat-cell {
+  height: 40px;
+}
+
+.head-card.compact .heat-val {
+  font-size: 12px;
+}
+
+.head-card.compact .heat-std {
+  font-size: 10px;
+}
+
 .heat-cell {
-  height: 44px;
-  border-radius: 6px;
+  height: 46px;
+  border-radius: var(--radius-none);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  font-family: var(--font-mono, ui-monospace, SFMono-Regular, monospace);
-  border: 1px solid rgba(15, 23, 42, 0.35);
-  transition: background-color 0.08s linear;
+  font-family: var(--font-family-mono);
+  font-variant-numeric: tabular-nums;
+  border: 1px solid rgba(20, 17, 16, 0.45);
+  transition: background-color 80ms linear;
 }
+
 .heat-val {
-  font-size: 13px;
-  font-weight: 700;
+  font-size: var(--font-size-code);
+  font-weight: var(--font-weight-semibold);
   line-height: 1.15;
 }
+
 .heat-std {
-  font-size: 10px;
+  font-size: var(--font-size-xs);
   opacity: 0.85;
   line-height: 1.1;
 }
-/* Full 4x4 causal view: 2x2 grid of well-separated head cards */
+
+/* Full 4x4 causal view */
 .causal-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 14px;
+  gap: var(--space-4);
 }
-@media (max-width: 560px) {
-  .causal-grid { grid-template-columns: 1fr; }
+
+@media (max-width: 600px) {
+  .causal-grid {
+    grid-template-columns: 1fr;
+  }
 }
+
 .causal-card {
-  padding: 10px 12px;
-  border-radius: calc(var(--radius, 8px) - 1px);
-  border: 1px solid var(--border, rgba(148, 163, 184, 0.24));
-  background: var(--code-background, rgba(2, 6, 23, 0.45));
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-subtle);
+  border-radius: var(--radius-none);
+  background: var(--color-bg-sunken);
 }
+
 .causal-hdr {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  margin-bottom: 6px;
-  font-family: var(--font-mono, ui-monospace, SFMono-Regular, monospace);
+  margin-bottom: var(--space-3);
+  padding-bottom: var(--space-2);
+  border-bottom: var(--border-subtle);
 }
+
 .causal-mat {
   display: grid;
-  grid-template-columns: 28px repeat(4, 1fr);
-  gap: 4px;
+  grid-template-columns: 32px repeat(4, 1fr);
+  gap: var(--space-1);
   align-items: center;
 }
+
 .causal-lbl {
-  font-family: var(--font-mono, ui-monospace, SFMono-Regular, monospace);
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--muted-foreground, #94a3b8);
+  font: var(--text-eyebrow);
+  letter-spacing: var(--text-eyebrow-letter-spacing);
+  color: var(--color-text-subtle);
   text-align: center;
 }
+
 .causal-cell {
-  height: 28px;
-  border-radius: 4px;
+  height: 30px;
+  border-radius: var(--radius-none);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: var(--font-mono, ui-monospace, SFMono-Regular, monospace);
-  font-size: 11px;
-  font-weight: 600;
+  font: var(--text-code);
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
 }
+
 .causal-masked {
   background: repeating-linear-gradient(
     -45deg,
-    rgba(148, 163, 184, 0.05),
-    rgba(148, 163, 184, 0.05) 4px,
-    rgba(148, 163, 184, 0.12) 4px,
-    rgba(148, 163, 184, 0.12) 8px
+    rgba(236, 233, 228, 0.04),
+    rgba(236, 233, 228, 0.04) 4px,
+    rgba(236, 233, 228, 0.11) 4px,
+    rgba(236, 233, 228, 0.11) 8px
   );
-  color: rgba(148, 163, 184, 0.35);
+  color: var(--color-text-disabled);
 }
+
 .colorbar-row {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-top: 10px;
-  font-family: var(--font-mono, ui-monospace, SFMono-Regular, monospace);
-  font-size: 10.5px;
-  color: var(--muted-foreground, #94a3b8);
+  gap: var(--space-3);
+  font: var(--text-code);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-subtle);
 }
+
 .colorbar-bar {
   flex: 1;
   height: 8px;
-  border-radius: 99px;
+  border-radius: var(--radius-none);
   background: linear-gradient(90deg, #0b1120 0%, #3b0f70 25%, #8c2981 48%, #de4968 70%, #fe9f6d 88%, #fcfdbf 100%);
-  border: 1px solid var(--border, rgba(148, 163, 184, 0.2));
+  border: var(--border-subtle);
 }
+
 .acc-wrap {
-  margin-top: 10px;
-  height: 76px;
-  border-radius: calc(var(--radius, 8px) - 2px);
-  border: 1px solid var(--border, rgba(148, 163, 184, 0.18));
-  background: var(--code-background, rgba(2, 6, 23, 0.45));
-  overflow: hidden;
+  height: 80px;
   cursor: pointer;
 }
+
 .acc-wrap canvas {
   display: block;
   width: 100%;
-  height: 76px;
+  height: 80px;
 }
-.traj-header {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 10px;
-}
-.traj-title {
-  font-size: 12px;
-  font-weight: 600;
-}
+
 .traj-legend {
   display: inline-flex;
-  gap: 10px;
-  font-family: var(--font-mono, ui-monospace, SFMono-Regular, monospace);
-  font-size: 11px;
-  color: var(--muted-foreground, #94a3b8);
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  font: var(--text-code);
+  color: var(--color-text-muted);
 }
+
 .traj-legend span {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-1);
 }
-.dot-sw {
-  width: 9px;
-  height: 3px;
-  border-radius: 2px;
+
+.traj-op-label {
+  font: var(--text-eyebrow);
+  letter-spacing: var(--text-eyebrow-letter-spacing);
+  text-transform: uppercase;
+  color: var(--color-text-subtle);
+  margin: var(--space-4) 0 var(--space-2);
 }
+
+.traj-op-label:first-child {
+  margin-top: 0;
+}
+
 .traj-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 10px;
+  gap: var(--space-3);
 }
-@media (max-width: 600px) {
-  .traj-grid { grid-template-columns: repeat(2, 1fr); }
+
+@media (max-width: 680px) {
+  .traj-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
+
 .traj-card {
-  padding: 8px;
-  border-radius: calc(var(--radius, 8px) - 2px);
-  border: 1px solid var(--border, rgba(148, 163, 184, 0.18));
-  background: var(--code-background, rgba(2, 6, 23, 0.4));
+  padding: var(--space-3);
+  border: var(--border-subtle);
+  border-radius: var(--radius-none);
+  background: var(--color-bg-sunken);
+  transition: border-color var(--motion-transition-default);
 }
+
+.traj-card:hover {
+  border-color: var(--color-border-default);
+}
+
 .traj-card-lbl {
-  font-family: var(--font-mono, ui-monospace, SFMono-Regular, monospace);
-  font-size: 11px;
-  font-weight: 600;
-  margin-bottom: 4px;
   display: flex;
   justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-1);
+  margin-bottom: var(--space-2);
+  font: var(--text-code);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-default);
 }
+
 .traj-card canvas {
   display: block;
   width: 100%;
@@ -298,27 +313,27 @@ __BASE_CSS__
 </head>
 <body>
 <div class="wrap">
-  <div class="panel">
-    <div class="toolbar">
+  <section class="panel">
+    <div class="panel-header">
       <div class="seg" role="tablist">
-        <button id="tabEq" class="active" type="button">Query '=' → [a, op, b, =]</button>
-        <button id="tabCausal" type="button">Full 4×4 Causal Matrices</button>
+        <button id="tabEq" class="active" type="button" role="tab">Query '=' → [a, op, b, =]</button>
+        <button id="tabCausal" type="button" role="tab">Full 4×4 causal</button>
       </div>
-      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-        <label style="font-size:12px;color:var(--muted-foreground,#94a3b8);display:inline-flex;align-items:center;gap:5px;">
-          Input:
-          <select id="selSource"></select>
-        </label>
-      </div>
+      <label class="field">
+        <span class="field-label">Input</span>
+        <select id="selSource"></select>
+      </label>
     </div>
 
     <div class="scrubber">
-      <button class="btn" id="btnPlay" type="button">▶ Play</button>
-      <input type="range" id="rngEpoch" min="0" max="0" value="0" />
-      <button class="btn" id="jmpStart" type="button">Ep 0</button>
-      <button class="btn" id="jmpMem" type="button">Mem</button>
-      <button class="btn" id="jmpGrok" type="button">Grok</button>
-      <button class="btn" id="jmpEnd" type="button">Final</button>
+      <button class="btn btn-primary" id="btnPlay" type="button">Play</button>
+      <input type="range" id="rngEpoch" min="0" max="0" value="0" aria-label="Epoch" />
+      <div class="btn-group">
+        <button class="btn" id="jmpStart" type="button">Ep 0</button>
+        <button class="btn" id="jmpMem" type="button">Mem</button>
+        <button class="btn" id="jmpGrok" type="button">Grok</button>
+        <button class="btn" id="jmpEnd" type="button">Final</button>
+      </div>
       <div class="ep-pill" id="epReadout">ep 0</div>
     </div>
 
@@ -334,30 +349,27 @@ __BASE_CSS__
     <div class="colorbar-row">
       <span>0.00</span>
       <div class="colorbar-bar"></div>
-      <span>1.00 attention weight</span>
+      <span>1.00</span>
     </div>
 
-    <div class="acc-wrap" id="accWrap" title="Click to jump to an epoch">
+    <div class="acc-wrap well well-interactive" id="accWrap">
       <canvas id="accCv"></canvas>
     </div>
-  </div>
+  </section>
 
-  <div class="panel">
-    <div class="traj-header">
-      <span class="traj-title">Per-Head Token Attention Over Epochs (Query '=' → Source Token)</span>
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">Per-head token attention</h2>
       <div class="traj-legend" id="trajLegend"></div>
     </div>
     <div class="traj-grid" id="trajGrid"></div>
-  </div>
+  </section>
 </div>
 
 <script>
-if (!getComputedStyle(document.documentElement).getPropertyValue('--background').trim()) {
-  document.body.classList.add('standalone-fallback');
-}
-
 const DATA = __DATA_JSON__;
 const TOK_COLORS = ['#38bdf8', '#f43f5e', '#22c55e', '#f59e0b'];
+const MONO_FONT = '"Cascadia Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace';
 
 // Inferno-inspired perceptual colormap stops (0..1)
 const CMAP = [
@@ -379,10 +391,10 @@ function infernoColor(v) {
       const r = Math.round(c0[0] + f * (c1[0] - c0[0]));
       const g = Math.round(c0[1] + f * (c1[1] - c0[1]));
       const b = Math.round(c0[2] + f * (c1[2] - c0[2]));
-      return { bg: `rgb(${r},${g},${b})`, fg: x > 0.62 ? '#0b1120' : '#f8fafc' };
+      return { bg: `rgb(${r},${g},${b})`, fg: x > 0.62 ? '#141110' : '#f9f6f2' };
     }
   }
-  return { bg: 'rgb(252,253,191)', fg: '#0b1120' };
+  return { bg: 'rgb(252,253,191)', fg: '#141110' };
 }
 
 const HAS_MULTI_OP = Array.isArray(DATA.op_labels) && DATA.op_labels.length > 1 && Array.isArray(DATA.op_mean_pattern);
@@ -398,10 +410,10 @@ const state = {
 // Populate source selector
 const selSource = document.getElementById('selSource');
 if (HAS_MULTI_OP) {
-  selSource.add(new Option(`Val Mean Side-by-Side (${DATA.op_labels.join(' vs ')})`, 'sbs'));
-  selSource.add(new Option('Val Mean (All Ops Combined)', 'mean'));
+  selSource.add(new Option(`Side-by-side (${DATA.op_labels.join(' vs ')})`, 'sbs'));
+  selSource.add(new Option('Val mean (all ops)', 'mean'));
 } else {
-  selSource.add(new Option('Val Mean (± std across 512)', 'mean'));
+  selSource.add(new Option('Val mean (± std)', 'mean'));
 }
 DATA.example_labels.forEach((lbl, idx) => {
   selSource.add(new Option(`Prompt: ${lbl}`, `ex:${idx}`));
@@ -415,13 +427,13 @@ rngEpoch.value = String(state.snapIdx);
 // Column header for '=' query heatmap (used in single-panel modes)
 const colHeader = document.getElementById('colHeader');
 colHeader.innerHTML =
-  '<div class="head-col-lbl">Head / Freq</div>' +
+  '<div class="head-col-lbl">Head / freq</div>' +
   DATA.pos_labels.map((lbl, i) => `<div>pos ${i}: "${lbl}"</div>`).join('');
 
 // Trajectory legend + cards
 const trajLegend = document.getElementById('trajLegend');
 trajLegend.innerHTML = DATA.pos_labels
-  .map((lbl, i) => `<span><i class="dot-sw" style="background:${TOK_COLORS[i % TOK_COLORS.length]}"></i>${lbl}</span>`)
+  .map((lbl, i) => `<span><i class="sw" style="background:${TOK_COLORS[i % TOK_COLORS.length]}"></i>${lbl}</span>`)
   .join('');
 
 const trajGrid = document.getElementById('trajGrid');
@@ -436,7 +448,7 @@ function rebuildTrajCards() {
     DATA.op_labels.forEach((op, oIdx) => {
       const lbl = document.createElement('div');
       lbl.className = 'traj-op-label';
-      lbl.textContent = `op = '${op}'  (Val Mean from '=' → [a, ${op}, b, =])`;
+      lbl.textContent = `op '${op}' · [a, ${op}, b, =]`;
       trajGrid.appendChild(lbl);
       const row = document.createElement('div');
       row.className = 'traj-grid';
@@ -447,7 +459,7 @@ function rebuildTrajCards() {
         card.innerHTML = `
           <div class="traj-card-lbl">
             <span>Head ${h} (${op})</span>
-            <span class="muted">k=${finalK[0]} (${finalK[1]}%)</span>
+            <span class="subtle">k=${finalK[0]} (${finalK[1]}%)</span>
           </div>
           <canvas data-head="${h}"></canvas>
         `;
@@ -467,7 +479,7 @@ function rebuildTrajCards() {
       card.innerHTML = `
         <div class="traj-card-lbl">
           <span>Head ${h}</span>
-          <span class="muted">k=${finalK[0]} (${finalK[1]}%)</span>
+          <span class="subtle">k=${finalK[0]} (${finalK[1]}%)</span>
         </div>
         <canvas data-head="${h}"></canvas>
       `;
@@ -510,7 +522,7 @@ function buildHeadRowsHtml(mat, std, freqs, compact) {
     html += `
       <div class="head-meta">
         <span class="head-name">Head ${h}</span>
-        <span class="head-freq">${compact ? `k=${fk} (${fpct.toFixed(0)}%)` : `score k=${fk} (${fpct.toFixed(0)}%)`}</span>
+        <span class="head-freq">k=${fk} (${fpct.toFixed(0)}%)</span>
       </div>
     `;
     for (let t = 0; t < DATA.seq_len; t++) {
@@ -539,7 +551,7 @@ function renderEqView() {
     DATA.op_labels.forEach((op, oIdx) => {
       const opPos = ['a', op, 'b', '='];
       html += `<div class="sbs-col">`;
-      html += `<div class="sbs-col-title"><span>Val Mean — op = '${op}'</span><span class="muted">query '='</span></div>`;
+      html += `<div class="sbs-col-title"><span>op = '${op}'</span><span class="eyebrow">Query '='</span></div>`;
       html += `<div class="col-header compact"><div class="head-col-lbl">Head</div>${opPos.map(l => `<div>"${l}"</div>`).join('')}</div>`;
       html += `<div class="heads-stack compact">${buildHeadRowsHtml(DATA.op_mean_pattern[s][oIdx], DATA.op_std_pattern[s][oIdx], freqs, true)}</div>`;
       html += `</div>`;
@@ -560,7 +572,7 @@ function buildCausalCardHtml(h, mat, labels, freqs, opTag) {
   html += `
     <div class="causal-hdr">
       <span class="head-name">Head ${h}${opTag}</span>
-      <span class="head-freq">score k=${fk} (${fpct.toFixed(0)}%)</span>
+      <span class="head-freq">k=${fk} (${fpct.toFixed(0)}%)</span>
     </div>
     <div class="causal-mat">
       <div class="causal-lbl">q\\k</div>
@@ -616,7 +628,7 @@ function renderAccChart() {
   const wrap = document.getElementById('accWrap');
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const w = wrap.clientWidth || 680;
-  const h = 76;
+  const h = 80;
   if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
     cv.width = Math.round(w * dpr);
     cv.height = Math.round(h * dpr);
@@ -626,7 +638,7 @@ function renderAccChart() {
   ctx.scale(dpr, dpr);
   ctx.clearRect(0, 0, w, h);
 
-  const padL = 34, padR = 12, padT = 10, padB = 18;
+  const padL = 36, padR = 12, padT = 10, padB = 18;
   const pw = w - padL - padR;
   const ph = h - padT - padB;
   const maxEp = Math.max(1, DATA.epochs[DATA.epochs.length - 1]);
@@ -634,7 +646,7 @@ function renderAccChart() {
   const yOf = pct => padT + (1 - pct / 100) * ph;
 
   // Grid lines
-  ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+  ctx.strokeStyle = 'rgba(236, 233, 228, 0.10)';
   ctx.lineWidth = 1;
   for (const pct of [0, 50, 100]) {
     const y = yOf(pct);
@@ -680,10 +692,10 @@ function renderAccChart() {
   ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(xc, padT - 2); ctx.lineTo(xc, h - padB + 2); ctx.stroke();
 
-  ctx.font = '10px ui-monospace, SFMono-Regular, monospace';
-  ctx.fillStyle = '#94a3b8';
+  ctx.font = `10px ${MONO_FONT}`;
+  ctx.fillStyle = '#9c9793';
   ctx.fillText('100%', 3, padT + 4);
-  ctx.fillText('0%', 12, h - padB + 3);
+  ctx.fillText('0%', 13, h - padB + 3);
   ctx.fillStyle = '#38bdf8';
   ctx.fillText('Train', w - 92, padT + 10);
   ctx.fillStyle = '#f97316';
@@ -719,7 +731,7 @@ function renderTrajectories() {
     const yOf = v => padT + (1 - v) * ph;
 
     // 0.5 midline
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+    ctx.strokeStyle = 'rgba(236, 233, 228, 0.12)';
     ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(padL, yOf(0.5)); ctx.lineTo(w - padR, yOf(0.5)); ctx.stroke();
 
@@ -777,7 +789,7 @@ function renderAll() {
 
 function setPlaying(on) {
   state.playing = on;
-  document.getElementById('btnPlay').textContent = on ? '⏸ Pause' : '▶ Play';
+  document.getElementById('btnPlay').textContent = on ? 'Pause' : 'Play';
   if (state.timer) { clearInterval(state.timer); state.timer = null; }
   if (on) {
     if (state.snapIdx >= DATA.epochs.length - 1) state.snapIdx = 0;
@@ -822,7 +834,7 @@ document.getElementById('accWrap').addEventListener('click', e => {
   setPlaying(false);
   const cv = document.getElementById('accCv');
   const rect = cv.getBoundingClientRect();
-  const padL = 34, padR = 12;
+  const padL = 36, padR = 12;
   const frac = Math.max(0, Math.min(1, (e.clientX - rect.left - padL) / Math.max(1, rect.width - padL - padR)));
   state.snapIdx = Math.round(frac * (DATA.epochs.length - 1));
   rngEpoch.value = String(state.snapIdx);

@@ -1,261 +1,294 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>__TITLE__</title>
 <style>
 __BASE_CSS__
-.scrubber {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 10px;
-  padding: 8px 10px;
-  border-radius: calc(var(--radius, 8px) - 2px);
-  background: var(--secondary, rgba(148, 163, 184, 0.08));
-  border: 1px solid var(--border, rgba(148, 163, 184, 0.18));
-}
-.scrubber input[type="range"] {
-  flex: 1 1 150px;
-  accent-color: var(--primary, #38bdf8);
-  cursor: pointer;
-}
-.ep-pill {
-  font-family: var(--font-mono, ui-monospace, SFMono-Regular, monospace);
-  font-size: 12px;
-  font-weight: 600;
-  min-width: 170px;
-  text-align: right;
-  color: var(--foreground, #f8fafc);
-}
 .mlp-canvas-wrap {
-  position: relative;
   width: 100%;
   height: 224px;
-  border-radius: calc(var(--radius, 8px) - 2px);
-  border: 1px solid var(--border, rgba(148, 163, 184, 0.22));
-  background: var(--code-background, rgba(2, 6, 23, 0.6));
-  overflow: hidden;
   cursor: pointer;
 }
+
 .mlp-canvas-wrap canvas {
   display: block;
   width: 100%;
   height: 224px;
 }
+
 .sub-bar {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 8px;
-  margin-top: 8px;
-  font-family: var(--font-mono, ui-monospace, SFMono-Regular, monospace);
-  font-size: 11px;
-  color: var(--muted-foreground, #94a3b8);
+  gap: var(--space-3);
+  font: var(--text-code);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-muted);
 }
+
 .colorbar-mini {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-2);
+  color: var(--color-text-subtle);
 }
+
 .cbar {
-  width: 110px;
-  height: 7px;
-  border-radius: 99px;
+  width: 112px;
+  height: 8px;
+  border-radius: var(--radius-none);
   background: linear-gradient(90deg, #0b1120 0%, #3b0f70 25%, #8c2981 48%, #de4968 70%, #fe9f6d 88%, #fcfdbf 100%);
-  border: 1px solid var(--border, rgba(148, 163, 184, 0.2));
+  border: var(--border-subtle);
 }
+
 .acc-wrap {
-  margin-top: 8px;
-  height: 62px;
-  border-radius: calc(var(--radius, 8px) - 2px);
-  border: 1px solid var(--border, rgba(148, 163, 184, 0.18));
-  background: var(--code-background, rgba(2, 6, 23, 0.45));
-  overflow: hidden;
+  height: 68px;
   cursor: pointer;
 }
+
 .acc-wrap canvas {
   display: block;
   width: 100%;
-  height: 62px;
+  height: 68px;
 }
+
 .detail-grid {
   display: grid;
-  grid-template-columns: 296px 1fr;
-  gap: 16px;
+  grid-template-columns: 304px 1fr;
+  gap: var(--space-grid);
   align-items: start;
 }
+
 .detail-grid.multi-op {
   grid-template-columns: 1fr;
-  gap: 12px;
+  gap: var(--space-5);
 }
-@media (max-width: 620px) {
-  .detail-grid { grid-template-columns: 1fr; }
+
+@media (max-width: 720px) {
+  .detail-grid {
+    grid-template-columns: 1fr;
+  }
 }
+
 .multi-2d-row {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 14px;
+  gap: var(--space-grid);
 }
-@media (max-width: 580px) {
-  .multi-2d-row { grid-template-columns: 1fr; }
+
+@media (max-width: 620px) {
+  .multi-2d-row {
+    grid-template-columns: 1fr;
+  }
 }
+
 .op-grid-card {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 10px;
-  border-radius: calc(var(--radius, 8px) - 1px);
-  border: 1px solid var(--border, rgba(148, 163, 184, 0.22));
-  background: var(--code-background, rgba(2, 6, 23, 0.4));
+  gap: var(--space-2);
 }
+
 .op-grid-hdr {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  font-family: var(--font-mono, ui-monospace, SFMono-Regular, monospace);
-  font-size: 11.5px;
-  font-weight: 700;
-  color: var(--foreground, #f8fafc);
+  font: var(--text-code);
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-default);
 }
+
 .op-grid-sub {
-  font-family: var(--font-mono, ui-monospace, SFMono-Regular, monospace);
-  font-size: 10.5px;
-  color: var(--muted-foreground, #94a3b8);
+  font: var(--text-code);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-muted);
 }
+
 .op-grid-canvas-wrap {
-  position: relative;
   width: 100%;
   aspect-ratio: 1 / 1;
-  max-width: 310px;
-  margin: 0 auto;
-  border-radius: 6px;
-  border: 1px solid var(--border, rgba(148, 163, 184, 0.24));
-  background: var(--code-background, rgba(2, 6, 23, 0.6));
-  overflow: hidden;
+  max-width: 320px;
   cursor: crosshair;
 }
+
 .op-grid-canvas-wrap canvas {
   display: block;
   width: 100%;
   height: 100%;
   image-rendering: pixelated;
 }
+
 .multi-caption-bar {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: 8px;
-  font-family: var(--font-mono, ui-monospace, SFMono-Regular, monospace);
-  font-size: 11px;
-  color: var(--muted-foreground, #94a3b8);
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: var(--border-subtle);
+  font: var(--text-code);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-muted);
 }
+
 .grid2d-wrap {
-  position: relative;
-  width: 296px;
-  height: 296px;
+  width: 304px;
+  height: 304px;
   max-width: 100%;
-  border-radius: calc(var(--radius, 8px) - 2px);
-  border: 1px solid var(--border, rgba(148, 163, 184, 0.24));
-  background: var(--code-background, rgba(2, 6, 23, 0.6));
-  overflow: hidden;
   cursor: crosshair;
 }
+
 .grid2d-wrap canvas {
   display: block;
-  width: 296px;
-  height: 296px;
+  width: 304px;
+  height: 304px;
   image-rendering: pixelated;
 }
+
 .grid2d-caption {
   display: flex;
   justify-content: space-between;
-  font-family: var(--font-mono, ui-monospace, SFMono-Regular, monospace);
-  font-size: 11px;
-  color: var(--muted-foreground, #94a3b8);
-  margin-top: 6px;
-  width: 296px;
+  gap: var(--space-2);
+  font: var(--text-code);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-muted);
+  margin-top: var(--space-2);
+  width: 304px;
+  max-width: 100%;
 }
+
 .detail-side {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--space-5);
 }
+
 .detail-stats {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 8px;
+  gap: var(--space-4);
+  padding-bottom: var(--space-4);
+  border-bottom: var(--border-subtle);
 }
+
+.detail-stats .stat-item {
+  border-top: none;
+  padding: 0;
+}
+
+.side-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.side-hdr {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.spark-leg {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  font: var(--text-code);
+  color: var(--color-text-muted);
+}
+
+.spark-leg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
 .rep-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--space-2);
 }
+
 .rep-btn {
   appearance: none;
-  border: 1px solid var(--border, rgba(148, 163, 184, 0.25));
-  background: var(--secondary, rgba(148, 163, 184, 0.10));
-  color: var(--foreground, #e2e8f0);
-  font-family: var(--font-mono, ui-monospace, SFMono-Regular, monospace);
-  font-size: 11px;
-  padding: 4px 8px;
-  border-radius: 6px;
+  height: 28px;
+  padding: 0 var(--space-2);
+  border: var(--component-button-border-secondary);
+  border-radius: var(--radius-none);
+  background: transparent;
+  color: var(--color-text-muted);
+  font: var(--text-code);
+  font-variant-numeric: tabular-nums;
   cursor: pointer;
+  transition: color var(--motion-transition-default), background-color var(--motion-transition-default), border-color var(--motion-transition-default);
 }
-.rep-btn:hover { background: var(--secondary, rgba(148, 163, 184, 0.22)); }
+
+.rep-btn:hover {
+  background: var(--color-bg-muted);
+  border-color: var(--color-border-bright);
+  color: var(--color-text-default);
+}
+
 .rep-btn.active {
-  border-color: var(--primary, #38bdf8);
-  background: rgba(56, 189, 248, 0.16);
+  border-color: var(--color-border-bright);
+  background: var(--color-bg-active);
+  color: var(--color-text-default);
 }
+
+.rep-btn:focus-visible {
+  outline: var(--border-focus);
+  outline-offset: 2px;
+}
+
 .spark-wrap {
-  height: 98px;
-  border-radius: calc(var(--radius, 8px) - 2px);
-  border: 1px solid var(--border, rgba(148, 163, 184, 0.18));
-  background: var(--code-background, rgba(2, 6, 23, 0.45));
-  overflow: hidden;
+  height: 100px;
   cursor: pointer;
 }
+
 .spark-wrap canvas {
   display: block;
   width: 100%;
-  height: 98px;
+  height: 100px;
 }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="panel">
-    <div class="toolbar">
+  <section class="panel">
+    <div class="panel-header">
       <div class="seg" role="tablist">
-        <button id="mPurity" class="active" type="button">Fourier Purity</button>
-        <button id="mMean" type="button">Mean Act</button>
-        <button id="mStd" type="button">Std / Spread</button>
+        <button id="mMean" class="active" type="button" role="tab">Mean act</button>
+        <button id="mPurity" type="button" role="tab">Fourier purity</button>
+        <button id="mStd" type="button" role="tab">Std spread</button>
       </div>
       <div class="seg" role="tablist">
-        <button id="ordFreq" class="active" type="button">Group by Freq</button>
-        <button id="ordIdx" type="button">Index 0..N</button>
+        <button id="ordIdx" class="active" type="button" role="tab">Index 0..N</button>
+        <button id="ordFreq" type="button" role="tab">Group by freq</button>
       </div>
     </div>
 
     <div class="scrubber">
-      <button class="btn" id="btnPlay" type="button">▶ Play</button>
-      <input type="range" id="rngEp" min="0" max="0" value="0" />
-      <button class="btn" id="jmpStart" type="button">Ep 0</button>
-      <button class="btn" id="jmpMem" type="button">Mem</button>
-      <button class="btn" id="jmpGrok" type="button">Grok</button>
-      <button class="btn" id="jmpEnd" type="button">Final</button>
+      <button class="btn btn-primary" id="btnPlay" type="button">Play</button>
+      <input type="range" id="rngEp" min="0" max="0" value="0" aria-label="Epoch" />
+      <div class="btn-group">
+        <button class="btn" id="jmpStart" type="button">Ep 0</button>
+        <button class="btn" id="jmpMem" type="button">Mem</button>
+        <button class="btn" id="jmpGrok" type="button">Grok</button>
+        <button class="btn" id="jmpEnd" type="button">Final</button>
+      </div>
       <div class="ep-pill" id="epPill">ep 0</div>
     </div>
 
-    <div class="mlp-canvas-wrap" id="mlpWrap" title="Tap any neuron tile to inspect its 2D (a, b) activation grid below">
+    <div class="mlp-canvas-wrap well well-interactive" id="mlpWrap">
       <canvas id="mlpCv"></canvas>
     </div>
 
     <div class="sub-bar">
-      <span id="hoverInfo">Tap any neuron tile above to inspect it below</span>
+      <span id="hoverInfo">Neuron #0</span>
       <span class="colorbar-mini">
         <span id="cbarMin">0.0</span>
         <span class="cbar"></span>
@@ -263,86 +296,84 @@ __BASE_CSS__
       </span>
     </div>
 
-    <div class="acc-wrap" id="accWrap" title="Click to jump epoch">
+    <div class="acc-wrap well well-interactive" id="accWrap">
       <canvas id="accCv"></canvas>
     </div>
-  </div>
+  </section>
 
-  <div class="panel">
-    <div class="toolbar" style="margin-bottom:10px;">
-      <div style="font-weight:600;font-size:13px;" id="detailTitle">Selected Neuron</div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title" id="detailTitle">Selected neuron</h2>
+      <div class="controls-row">
         <div class="seg" role="tablist" id="scaleSeg" style="display:none;">
-          <button id="scShared" class="active" type="button">Shared Scale</button>
-          <button id="scAuto" type="button">Per-Op Scale</button>
+          <button id="scShared" class="active" type="button" role="tab">Shared scale</button>
+          <button id="scAuto" type="button" role="tab">Per-op scale</button>
         </div>
         <div class="seg" role="tablist">
-          <button id="axRaw" class="active" type="button">Raw (a, b)</button>
-          <button id="axPhase" type="button">Phase-Folded (k·a, k·b)</button>
+          <button id="axRaw" class="active" type="button" role="tab">Raw (a, b)</button>
+          <button id="axPhase" type="button" role="tab">Phase-folded</button>
         </div>
       </div>
     </div>
 
     <div class="detail-grid" id="detailGrid">
       <div id="singleGridBox">
-        <div class="grid2d-wrap" id="grid2dWrap">
+        <div class="grid2d-wrap well well-interactive" id="grid2dWrap">
           <canvas id="grid2dCv"></canvas>
         </div>
         <div class="grid2d-caption">
           <span id="axisCaption">y: a, x: b (0..P-1)</span>
-          <span id="pixelReadout">hover grid for (a,b)</span>
+          <span id="pixelReadout">(a, b) —</span>
         </div>
       </div>
 
       <div id="multiGridBox" style="display:none;">
         <div class="multi-2d-row" id="multi2dRow"></div>
-        <div class="multi-caption-bar" style="margin-top:6px;">
+        <div class="multi-caption-bar">
           <span id="multiAxisCaption">y: a, x: b (0..P-1)</span>
-          <span id="multiPixelReadout">hover either grid to compare (a, b)</span>
+          <span id="multiPixelReadout">(a, b) —</span>
         </div>
       </div>
 
       <div class="detail-side">
         <div class="detail-stats" id="singleStats">
-          <div class="stat-card">
-            <div class="stat-label">Dominant Freq / Purity</div>
+          <div class="stat-item">
+            <div class="stat-label">Freq &amp; purity</div>
             <div class="stat-val" id="stFreq">—</div>
             <div class="stat-sub" id="stFreqSub">—</div>
           </div>
-          <div class="stat-card">
-            <div class="stat-label">Grid Activation (a, b)</div>
+          <div class="stat-item">
+            <div class="stat-label">Grid activation</div>
             <div class="stat-val" id="stAct">—</div>
             <div class="stat-sub" id="stActSub">—</div>
           </div>
         </div>
 
-        <div>
-          <div class="stat-label" style="margin-bottom:5px;">Jump to Top Neuron</div>
+        <div class="side-block">
+          <div class="stat-label">Top neurons</div>
           <div class="rep-row" id="repRow"></div>
         </div>
 
-        <div>
-          <div class="stat-label" style="margin-bottom:4px;display:flex;justify-content:space-between;">
-            <span>Selected Neuron Over Epochs</span>
-            <span id="sparkLegend" style="text-transform:none;font-family:var(--font-mono,monospace);font-size:10.5px;">
-              <span style="color:#f97316;">■ purity</span> · <span style="color:#38bdf8;">■ mean</span>
+        <div class="side-block">
+          <div class="side-hdr">
+            <span class="stat-label">Neuron over epochs</span>
+            <span class="spark-leg" id="sparkLegend">
+              <span class="spark-leg-item"><i class="sw" style="background:#f97316;"></i>purity</span>
+              <span class="spark-leg-item"><i class="sw" style="background:#38bdf8;"></i>mean</span>
             </span>
           </div>
-          <div class="spark-wrap" id="sparkWrap" title="Click to jump epoch">
+          <div class="spark-wrap well well-interactive" id="sparkWrap">
             <canvas id="sparkCv"></canvas>
           </div>
         </div>
       </div>
     </div>
-  </div>
+  </section>
 </div>
 
 <script>
-if (!getComputedStyle(document.documentElement).getPropertyValue('--background').trim()) {
-  document.body.classList.add('standalone-fallback');
-}
-
 const DATA = __DATA_JSON__;
+const MONO_FONT = '"Cascadia Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace';
 
 // Decode compact binary payload synchronously once
 const binStr = atob(DATA.bin_b64);
@@ -427,8 +458,8 @@ function getPhaseOrder(k) {
 }
 
 const state = {
-  metric: 'purity', // 'purity' | 'mean' | 'std'
-  orderMode: 'freq', // 'freq' | 'idx'
+  metric: 'mean', // 'purity' | 'mean' | 'std'
+  orderMode: 'idx', // 'freq' | 'idx'
   axisMode: 'raw', // 'raw' | 'phase'
   sharedScale: true,
   kfIdx: keyframes.length - 1,
@@ -451,7 +482,8 @@ if (HAS_MULTI_OP) {
   document.getElementById('multiGridBox').style.display = 'block';
   document.getElementById('scaleSeg').style.display = 'inline-flex';
   document.getElementById('sparkLegend').innerHTML =
-    `<span style="color:#38bdf8;">■ purity (${OPS[0]})</span> · <span style="color:#f97316;">■ purity (${OPS[1]})</span>`;
+    `<span class="spark-leg-item"><i class="sw" style="background:#38bdf8;"></i>purity (${OPS[0]})</span>` +
+    `<span class="spark-leg-item"><i class="sw" style="background:#f97316;"></i>purity (${OPS[1]})</span>`;
 
   const rowEl = document.getElementById('multi2dRow');
   OPS.forEach((op, oIdx) => {
@@ -459,10 +491,10 @@ if (HAS_MULTI_OP) {
     card.className = 'op-grid-card';
     card.innerHTML = `
       <div class="op-grid-hdr">
-        <span>op = '${op}'  (a ${op} b)</span>
+        <span>op = '${op}' (a ${op} b)</span>
         <span id="opPur_${oIdx}">—</span>
       </div>
-      <div class="op-grid-canvas-wrap" id="opWrap_${oIdx}">
+      <div class="op-grid-canvas-wrap well well-interactive" id="opWrap_${oIdx}">
         <canvas id="opCv_${oIdx}"></canvas>
       </div>
       <div class="op-grid-sub" id="opStat_${oIdx}">—</div>
@@ -623,7 +655,7 @@ function renderMlpGrid() {
   }
 
   if (hovRect) {
-    ctx.strokeStyle = 'rgba(248, 250, 252, 0.75)';
+    ctx.strokeStyle = 'rgba(249, 246, 242, 0.8)';
     ctx.lineWidth = 1.5;
     ctx.strokeRect(hovRect.x - 0.5, hovRect.y - 0.5, hovRect.cw + 1, hovRect.ch + 1);
   }
@@ -690,10 +722,10 @@ function render2DDetail() {
         `max ${st.max.toFixed(2)} · mean ${st.mean.toFixed(2)} · active ${st.activePct.toFixed(0)}%`;
     });
     document.getElementById('detailTitle').textContent =
-      `Neuron #${j} (k=${kFreq}) — Side-by-Side (${OPS.join(' vs ')}) at Epoch ${DATA.epochs[state.kfIdx]}`;
+      `Neuron #${j} (k=${kFreq}) · ${OPS.join(' vs ')} · ep ${DATA.epochs[state.kfIdx]}`;
     document.getElementById('multiAxisCaption').textContent =
       phaseOrd
-        ? `axes folded by k=${kFreq} phase · ${state.sharedScale ? `shared vmax=${sharedMax.toFixed(2)}` : 'per-op scale'}`
+        ? `folded by k=${kFreq} phase · ${state.sharedScale ? `shared vmax=${sharedMax.toFixed(2)}` : 'per-op scale'}`
         : `y: a, x: b (0..${P - 1}) · ${state.sharedScale ? `shared vmax=${sharedMax.toFixed(2)}` : 'per-op scale'}`;
     document.querySelectorAll('.rep-btn').forEach(btn => {
       btn.classList.toggle('active', Number(btn.dataset.neuron) === j);
@@ -707,13 +739,13 @@ function render2DDetail() {
   const puNow = (kf.pu[j] * kf.sc[8] * 100).toFixed(1);
   const puFinal = (keyframes[keyframes.length - 1].pu[j] * keyframes[keyframes.length - 1].sc[8] * 100).toFixed(1);
   document.getElementById('detailTitle').textContent =
-    `Neuron #${j} — 2D (${P}×${P}) Activation Grid at Epoch ${DATA.epochs[state.kfIdx]}`;
+    `Neuron #${j} · ${P}×${P} grid · ep ${DATA.epochs[state.kfIdx]}`;
   document.getElementById('stFreq').textContent = `k=${kFreq} · ${puNow}%`;
-  document.getElementById('stFreqSub').textContent = `Final purity: ${puFinal}% at ep ${DATA.epochs[keyframes.length - 1]}`;
+  document.getElementById('stFreqSub').textContent = `Final ${puFinal}% at ep ${DATA.epochs[keyframes.length - 1]}`;
   document.getElementById('stAct').textContent = `max ${stats.max.toFixed(2)}`;
-  document.getElementById('stActSub').textContent = `mean ${stats.mean.toFixed(2)} · active ${stats.activePct.toFixed(0)}% of pairs`;
+  document.getElementById('stActSub').textContent = `mean ${stats.mean.toFixed(2)} · active ${stats.activePct.toFixed(0)}%`;
   document.getElementById('axisCaption').textContent =
-    phaseOrd ? `axes folded by k=${kFreq} phase` : `y: a, x: b (0..${P - 1})`;
+    phaseOrd ? `folded by k=${kFreq} phase` : `y: a, x: b (0..${P - 1})`;
 
   // Update rep buttons active state
   document.querySelectorAll('.rep-btn').forEach(btn => {
@@ -726,7 +758,7 @@ function renderAccStrip() {
   const wrap = document.getElementById('accWrap');
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const w = wrap.clientWidth || 680;
-  const h = 62;
+  const h = 68;
   if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
     cv.width = Math.round(w * dpr);
     cv.height = Math.round(h * dpr);
@@ -736,12 +768,19 @@ function renderAccStrip() {
   ctx.scale(dpr, dpr);
   ctx.clearRect(0, 0, w, h);
 
-  const padL = 32, padR = 12, padT = 8, padB = 14;
+  const padL = 34, padR = 12, padT = 8, padB = 14;
   const pw = w - padL - padR;
   const ph = h - padT - padB;
   const maxEp = Math.max(1, DATA.epochs[DATA.epochs.length - 1]);
   const xOf = ep => padL + (ep / maxEp) * pw;
   const yOf = pct => padT + (1 - pct / 100) * ph;
+
+  ctx.strokeStyle = 'rgba(236, 233, 228, 0.10)';
+  ctx.lineWidth = 1;
+  for (const pct of [0, 50, 100]) {
+    const y = yOf(pct);
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+  }
 
   function line(vals, color) {
     ctx.beginPath();
@@ -763,10 +802,10 @@ function renderAccStrip() {
   ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(xc, padT - 2); ctx.lineTo(xc, h - padB + 2); ctx.stroke();
 
-  ctx.font = '10px ui-monospace, SFMono-Regular, monospace';
-  ctx.fillStyle = '#94a3b8';
+  ctx.font = `10px ${MONO_FONT}`;
+  ctx.fillStyle = '#9c9793';
   ctx.fillText('100%', 2, padT + 4);
-  ctx.fillText('0%', 10, h - padB + 3);
+  ctx.fillText('0%', 12, h - padB + 3);
   ctx.fillStyle = '#38bdf8';
   ctx.fillText('Train', w - 88, padT + 9);
   ctx.fillStyle = '#f97316';
@@ -779,7 +818,7 @@ function renderNeuronSparkline() {
   const wrap = document.getElementById('sparkWrap');
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const w = wrap.clientWidth || 320;
-  const h = 98;
+  const h = 100;
   if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
     cv.width = Math.round(w * dpr);
     cv.height = Math.round(h * dpr);
@@ -795,6 +834,13 @@ function renderNeuronSparkline() {
   const ph = h - padT - padB;
   const maxEp = Math.max(1, DATA.epochs[DATA.epochs.length - 1]);
   const xOf = ep => padL + (ep / maxEp) * pw;
+
+  ctx.strokeStyle = 'rgba(236, 233, 228, 0.10)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(padL, padT + ph * 0.5);
+  ctx.lineTo(w - padR, padT + ph * 0.5);
+  ctx.stroke();
 
   const puVals = keyframes.map(kf => kf.pu[j] * kf.sc[8]);
   const mnVals = keyframes.map(kf => kf.mn[j] * kf.sc[6]);
@@ -959,7 +1005,7 @@ grid2dWrap.addEventListener('pointermove', e => {
 
 function setPlaying(on) {
   state.playing = on;
-  document.getElementById('btnPlay').textContent = on ? '⏸ Pause' : '▶ Play';
+  document.getElementById('btnPlay').textContent = on ? 'Pause' : 'Play';
   if (state.timer) { clearInterval(state.timer); state.timer = null; }
   if (on) {
     if (state.kfIdx >= keyframes.length - 1) state.kfIdx = 0;
@@ -1021,7 +1067,7 @@ function jumpFromX(elem, padL, padR, evt) {
   rngEp.value = String(state.kfIdx);
   renderAll();
 }
-document.getElementById('accWrap').addEventListener('click', e => jumpFromX(document.getElementById('accWrap'), 32, 12, e));
+document.getElementById('accWrap').addEventListener('click', e => jumpFromX(document.getElementById('accWrap'), 34, 12, e));
 document.getElementById('sparkWrap').addEventListener('click', e => jumpFromX(document.getElementById('sparkWrap'), 8, 8, e));
 window.addEventListener('resize', () => { renderMlpGrid(); renderAccStrip(); renderNeuronSparkline(); });
 
